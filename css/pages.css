@@ -269,20 +269,6 @@
 .order-primary-actions { width: 100%; }
 .order-primary-actions > .btn { width: 50%; min-width: 0; }
 .cart-fly-count { position: fixed; z-index: 120; display: grid; place-items: center; width: 34px; height: 30px; color: var(--brand); font-size: var(--font-sm); font-weight: 650; pointer-events: none; line-height: var(--line-sm);}
-.order-receipt { width: min(100%, 23.75rem); margin: 0 auto; padding: var(--space-4); color: #17231d; background: #fff; border: 1px dashed #b8c4bc; box-shadow: var(--shadow); font-variant-numeric: tabular-nums; }
-.order-receipt-brand, .order-receipt-caption { text-align: center; font-weight: 850; }
-.order-receipt-brand { font-size: var(--font-lg); letter-spacing: .5px; line-height: var(--line-lg);}
-.order-receipt-caption { margin-top: var(--space-1); font-size: var(--font-xs); letter-spacing: 1px; line-height: var(--line-xs);}
-.order-receipt-rule { border-top: 1px dashed #9eaaa2; margin: var(--space-3) 0; }
-.order-receipt-subhead { margin: var(--space-3) 0 var(--space-1); font-size: var(--font-xs); font-weight: 800; text-transform: uppercase; color: #66736b; letter-spacing: .35px; line-height: var(--line-xs);}
-.order-receipt-row { display: grid; grid-template-columns: 38px minmax(0, 1fr) auto; gap: var(--space-1); padding: var(--space-2) 0; border-bottom: 1px dotted #d7ded9; font-size: var(--font-sm); line-height: var(--line-sm);}
-.order-receipt-qty { white-space: nowrap; }
-.order-receipt-name { min-width: 0; font-weight: 550; }
-.order-receipt-name small { display: block; color: #66736b; font-weight: 400; }
-.order-receipt-row b { white-space: nowrap; }
-.order-receipt-total { display: flex; justify-content: space-between; gap: var(--space-3); font-weight: 650; }
-.order-receipt-total b { color: var(--brand); font-size: var(--font-lg); font-weight: 700; white-space: nowrap; line-height: var(--line-lg);}
-
 .cart-pane {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; max-height: 90dvh;
   display: flex; flex-direction: column; background: var(--surface);

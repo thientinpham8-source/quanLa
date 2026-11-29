@@ -266,40 +266,23 @@ function renderCart() {
         ${b.status === 'waiting' ? `<button class="btn" data-act="reopen">Khách gọi thêm</button>` : `<button class="btn btn-accent" data-act="pay" ${b.items?.length ? '' : 'disabled'}>${icon('receipt')} Tính tiền</button>`}
       </div>`;
   } else if (cart.length) {
-    bar.innerHTML = `<button class="cb-info" data-act="opencart"><span class="cb-items"><span class="cb-count">${totalCount}</span><span>món</span></span><span class="cb-text"><small>Tạm tính</small><b>${money(totalAmount)}</b></span></button>
+    bar.innerHTML = `<button class="cb-info" data-act="openCartSheet"><span class="cb-items"><span class="cb-count">${totalCount}</span><span>món</span></span><span class="cb-text"><small>Tạm tính</small><b>${money(totalAmount)}</b></span></button>
       <button class="btn btn-primary" data-act="send" ${sending ? 'disabled' : ''}>${icon('send')} Gửi bếp</button>`;
   } else bar.innerHTML = `<span class="cb-info cb-info-empty"><span class="cb-text cb-empty"><b>Bàn trống</b><small>Chọn món để mở bàn</small></span></span>`;
-}
-
-function openOrderReceipt() {
-  const t = tableById(tableId), b = billOfTable(t);
-  const sent = b ? calc(b) : { items: [], subtotal: 0, count: 0 };
-  const newCount = itemCount(cart), newTotal = sumItems(cart);
-  const rows = items => items.map(it => `<div class="order-receipt-row"><span class="order-receipt-qty">${it.qty}${it.unit ? ` ${esc(it.unit)}` : ''} ×</span><span class="order-receipt-name">${esc(it.name)}${it.note ? `<small>${esc(it.note)}</small>` : ''}</span><b>${money(it.qty * it.price)}</b></div>`).join('');
-  const sentRows = b ? rounds(b).map(r => {
-    const live = r.items.filter(it => !it.void);
-    return live.length ? `<div class="order-receipt-subhead">Đã gửi bếp · lần ${r.round}</div>${rows(live)}` : '';
-  }).join('') : '';
-  modal({
-    title: `Phiếu tính tiền · ${esc(t?.name || '')}`,
-    body: `<div class="order-receipt">
-      <div class="order-receipt-brand">${esc(store.settings.shopName || 'QUÁN LÁ')}</div>
-      <div class="order-receipt-caption">PHIẾU TÍNH TIỀN</div>
-      <div class="order-receipt-rule"></div>
-      ${sentRows}
-      ${cart.length ? `<div class="order-receipt-subhead">Món mới · chưa gửi bếp</div>${rows(cart)}` : ''}
-      ${!sent.items.length && !cart.length ? '<div class="muted small">Chưa có món được gọi</div>' : ''}
-      <div class="order-receipt-rule"></div>
-      <div class="order-receipt-total"><span>Tạm tính (${sent.count + newCount} món)</span><b>${money(sent.subtotal + newTotal)}</b></div>
-    </div>`,
-    wide: true,
-  });
 }
 
 function setCartOpen(v) {
   cartOpen = v;
   el.querySelector('#cartPane').classList.toggle('open', v);
   el.querySelector('#backdrop').classList.toggle('open', v);
+}
+
+function openCartSheet() {
+  menuOpen = false;
+  el.querySelector('#op').classList.remove('menu-open');
+  el.querySelector('#op').classList.add('menu-closed');
+  renderCart();
+  setCartOpen(true);
 }
 
 /* ---------- Hành động ---------- */
@@ -477,8 +460,7 @@ export default {
         case 'voidsent': voidSent(t.dataset.id); break;
         case 'incSent': adjustSentQty(t.dataset.id, 1); break;
         case 'decSent': adjustSentQty(t.dataset.id, -1); break;
-        case 'opencart': openOrderReceipt(); break;
-        case 'openCartSheet': setCartOpen(true); break;
+        case 'openCartSheet': openCartSheet(); break;
         case 'closecart':
           if (!menuOpen) location.hash = '#/tables';
           else setCartOpen(false);

@@ -218,12 +218,13 @@
     width: 100%;
   }
   .table-toolbar .table-areas {
-    display: flex;
-    flex-wrap: nowrap;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-1);
     overflow: visible;
   }
   .table-toolbar .table-areas .chip {
-    flex: 1 1 0;
+    width: 100%;
     min-width: 0;
     justify-content: center;
     gap: 2px;
@@ -282,10 +283,38 @@
     font-size: 10px;
   }
   .tgrid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-2);
   }
   .tcard {
-    min-block-size: 164px;
+    min-block-size: 128px;
+    padding: var(--space-2);
+    gap: var(--space-2);
+  }
+  .tc-name {
+    font-size: var(--font-sm);
+    line-height: var(--line-sm);
+  }
+  .tc-symbol svg.i {
+    width: 18px;
+    height: 18px;
+  }
+  .tc-mid {
+    font-size: var(--font-lg);
+    line-height: var(--line-lg);
+  }
+  .tc-bot {
+    font-size: 10px;
+    line-height: 1.25;
+  }
+  .tcard .tc-act {
+    gap: 2px;
+    padding-inline: 2px;
+    font-size: 10px;
+  }
+  .tcard .tc-act svg.i {
+    width: 12px;
+    height: 12px;
   }
   .kitchen-tabs {
     gap: 6px;
@@ -330,12 +359,30 @@
 }
 
 @media (max-width: 360px) {
-  .tgrid,
   .kitchen-tab-panel.has-multiple,
   .menu-list,
   .settings-grid.settings-columns,
   .inv-metrics {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .tgrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-1);
+  }
+  .tcard {
+    min-block-size: 116px;
+    padding: 6px;
+  }
+  .tc-name {
+    font-size: 11px;
+    line-height: 1.2;
+  }
+  .tc-symbol svg.i {
+    width: 16px;
+    height: 16px;
+  }
+  .tcard .tc-act {
+    font-size: 9px;
   }
   .role-card {
     min-height: 124px;

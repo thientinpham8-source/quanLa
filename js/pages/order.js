@@ -146,7 +146,7 @@ function renderCart() {
   pane.innerHTML = `
     <div class="cp-head"><h2>${icon('receipt')} Đơn ${esc(t?.name || '')}</h2>
       ${b ? `<button class="btn btn-sm" data-act="move">${icon('move')} Chuyển bàn</button><button class="btn btn-sm" data-act="merge">${icon('merge')} Ghép bàn</button>` : ''}
-      <button class="btn btn-sm ${menuOpen ? '' : 'btn-primary'}" data-act="${menuOpen ? 'closemenu' : 'openmenu'}">${icon(menuOpen ? 'check' : 'plus')} ${menuOpen ? 'Xong' : 'Thêm món mới'}</button>
+      <button class="btn btn-sm ${menuOpen ? 'order-menu-toggle active' : 'order-menu-toggle'}" data-act="${menuOpen ? 'closemenu' : 'openmenu'}">${icon(menuOpen ? 'check' : 'plus')} ${menuOpen ? 'Xong' : 'Thêm món'}</button>
       <button class="icon-btn sm only-mobile" data-act="closecart" aria-label="Đóng">${icon('x')}</button></div>
     <div class="cp-body">
       <div class="cp-sec"><span>Món mới · chưa gửi</span>${cart.length ? `<button class="text-danger xs bold" data-act="clear">Xóa hết</button>` : ''}</div>

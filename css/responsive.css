@@ -84,10 +84,10 @@
   .dash .panel { position: sticky; top: 0; }
 }
 @container cart (max-width: 25rem) {
-  .cp-head { flex-wrap: wrap; }
-  .cp-head h2 { flex: 1 1 calc(100% - 3.5rem); min-width: 0; order: -1; }
-  .cp-head [data-act="closecart"] { flex: none; order: -1; }
-  .cp-head > .btn { flex: 1 1 calc(50% - var(--space-1)); min-width: 0; padding-inline: var(--space-2); white-space: normal; }
+  .cp-head { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .cp-head h2 { padding-right: var(--control-h); }
+  .cp-head [data-act="closecart"] { position: absolute; top: var(--space-2); right: var(--space-2); }
+  .cp-head > .btn { flex: none; padding-inline: 2px; font-size: clamp(10px, 2.7vw, 12px); }
   .cp-body .sline { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--space-2); padding-block: var(--space-2); }
   .cp-body .sline .sn { grid-column: 1 / -1; grid-row: 1; overflow-wrap: anywhere; }
   .cp-body .sline .sm { justify-self: end; overflow-wrap: anywhere; }

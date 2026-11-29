@@ -284,9 +284,12 @@
 .cart-pane.open { transform: none; }
 .sheet-backdrop { position: fixed; inset: 0; z-index: 55; background: rgba(10,20,15,.45); opacity: 0; pointer-events: none; transition: opacity .2s; }
 .sheet-backdrop.open { opacity: 1; pointer-events: auto; }
-.cp-head { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-3) var(--space-3) var(--space-2) var(--space-4); border-bottom: 1px solid var(--line); }
-.cp-head h2 { flex: 1; display: flex; align-items: center; gap: var(--space-2); font-size: var(--font-lg); }
+.cp-head { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: center; gap: var(--space-2); padding: var(--space-3) var(--space-3) var(--space-2) var(--space-4); border-bottom: 1px solid var(--line); }
+.cp-head h2 { grid-column: 1 / -1; display: flex; align-items: center; gap: var(--space-2); font-size: var(--font-lg); }
 .cp-head h2 svg.i { color: var(--brand-700); }
+.cp-head > .btn { width: 100%; min-width: 0; height: 40px; min-height: 40px; padding-inline: var(--space-1); white-space: normal; }
+.cp-head .order-menu-toggle,
+.cp-head .order-menu-toggle.active { background: transparent; border-color: transparent; box-shadow: none; color: var(--brand-700); }
 .cp-body { flex: 1; overflow: auto; padding: var(--space-1) var(--space-3) var(--space-3); }
 .cp-sec { display: flex; align-items: center; justify-content: space-between; margin: var(--space-4) 0 var(--space-2); font-size: var(--font-sm); font-weight: 650; color: var(--text); line-height: var(--line-sm); }
 .cline { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2) 0; border-bottom: 1px dashed var(--line); }

@@ -1,6 +1,6 @@
 // ===== Khởi động ứng dụng + điều hướng =====
 import { initDB, db } from './db.js?v=1.0.59';
-import { store, startSync, onChange, seedIfNeeded } from './store.js?v=1.0.59';
+import { store, startSync, onChange, seedIfNeeded } from './store.js?v=1.0.82';
 import { restore, logout, ROLE_NAME } from './auth.js?v=1.0.59';
 import { icon, logo, toast, modal } from './ui.js';
 import { esc, initials } from './utils.js';

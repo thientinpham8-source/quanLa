@@ -109,6 +109,36 @@ export async function seedIfNeeded() {
   if (s && db.mode === 'local' && !s.pins?.kitchen) {
     await db.update('settings', 'main', { pins: { ...(s.pins || {}), kitchen: hashPin('888888') } });
   }
+  if (s?.menuVersion < 4) {
+    const combinedName = 'Sài Gòn Gold / Chill Lon / Chill Chai / Xanh Lon / Chai Lùn / Đỏ';
+    const combined = (await db.list('menu')).find(m => m.name === combinedName);
+    if (combined) {
+      const names = [
+        'Sài Gòn Gold Lon',
+        'Chill Lon',
+        'Chill Chai',
+        'Sài Gòn Xanh Lon',
+        'Sài Gòn Chai Lùn',
+        'Sài Gòn Đỏ',
+      ];
+      const ops = [['remove', 'menu', combined.id]];
+      names.forEach((name, i) => ops.push(['set', 'menu', i === 0 ? combined.id : `m_sg_${i}`, {
+        name,
+        price: null,
+        priceLabel: i === 0 ? (combined.priceLabel || '') : '',
+        priceNote: combined.priceNote || '',
+        categoryId: combined.categoryId || 'c8',
+        available: true,
+        order: (combined.order || 0) + i,
+        stock: i === 0 ? Number(combined.stock || 0) : 0,
+        unit: i === 0 ? (combined.unit || '') : '',
+        packSize: i === 0 ? (combined.packSize || 24) : 24,
+      }]));
+      ops.push(['update', 'settings', 'main', { menuVersion: 4 }]);
+      await db.batch(ops);
+      return true;
+    }
+  }
   if (s?.menuVersion >= 3 && s?.staffVersion >= 1) return false;
   if (s?.menuVersion >= 3) {
     const cleanup = (await db.list('staff')).map(x => ['remove', 'staff', x.id]);
@@ -163,7 +193,12 @@ export async function seedIfNeeded() {
     ['c6', 'Lẩu Bao Tử + Ốc Bươu + Chả Cá', null, '250.000 - 300.000 - 350.000'], ['c6', 'Lẩu Cá Bóp', null, '200.000 - 250.000'],
     ['c7', 'Rắn Xào Sả Ớt + Nướng Mắm Tiêu', 130000], ['c7', 'Rắn Xào Củ Hành + Sa Tế', 130000],
     ['c7', 'Rắn Chiên Nước Mắm + Giòn', 130000], ['c7', 'Lẩu Rắn Hầm Sả', 200000],
-    ['c8', 'Sài Gòn Gold / Chill Lon / Chill Chai / Xanh Lon / Chai Lùn / Đỏ', null, 'Giá cũ (bị sticker che)'],
+    ['c8', 'Sài Gòn Gold Lon', null, 'Giá cũ (bị sticker che)'],
+    ['c8', 'Chill Lon', null, 'Giá cũ (bị sticker che)'],
+    ['c8', 'Chill Chai', null, 'Giá cũ (bị sticker che)'],
+    ['c8', 'Sài Gòn Xanh Lon', null, 'Giá cũ (bị sticker che)'],
+    ['c8', 'Sài Gòn Chai Lùn', null, 'Giá cũ (bị sticker che)'],
+    ['c8', 'Sài Gòn Đỏ', null, 'Giá cũ (bị sticker che)'],
     ['c8', 'Sài Gòn Trắng Lon', 15000], ['c8', 'Sài Gòn Trắng Chai', 11500], ['c8', 'Heineken Lon', 20000],
     ['c8', 'Tiger Bạc Lon', 17000], ['c8', 'Tiger Nâu Lon', 16000], ['c8', 'Larue Lon', 15000], ['c8', 'Nước Ngọt Lon', 15000],
     ['c8', 'Nước Ngọt Chai (Đồng Giá)', null, 'Giá chưa xác định (sticker che)'], ['c8', 'Nước Suối', 10000],
@@ -200,8 +235,8 @@ export async function seedIfNeeded() {
     if (/^c\d+$/.test(old.id) && n > cats.length) ops.push(['remove', 'categories', old.id]);
   }
   ops.push(s
-    ? ['update', 'settings', 'main', { menuVersion: 3, staffVersion: 1 }]
-    : ['set', 'settings', 'main', { ...DEFAULT_SETTINGS, ...(db.mode === 'local' ? { pins: { order: hashPin('111111'), cashier: hashPin('999999'), kitchen: hashPin('888888') } } : {}), menuVersion: 3, staffVersion: 1 }]);
+    ? ['update', 'settings', 'main', { menuVersion: 4, staffVersion: 1 }]
+    : ['set', 'settings', 'main', { ...DEFAULT_SETTINGS, ...(db.mode === 'local' ? { pins: { order: hashPin('111111'), cashier: hashPin('999999'), kitchen: hashPin('888888') } } : {}), menuVersion: 4, staffVersion: 1 }]);
   await db.batch(ops);
   return !s;
 }

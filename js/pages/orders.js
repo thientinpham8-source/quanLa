@@ -1,10 +1,9 @@
 // ===== Danh sách đơn đang mở (Order: theo dõi · Thu ngân: hàng đợi thanh toán) =====
 import { store } from '../store.js?v=1.0.84';
-import { icon, setTitle, toast, promptBox } from '../ui.js';
+import { icon, setTitle, toast } from '../ui.js';
 import { esc, money, fmtTime, minutesSince, dur } from '../utils.js';
-import { calc, rounds, kitchenText } from '../bill.js?v=1.0.102';
+import { calc, rounds } from '../bill.js?v=1.0.102';
 import { voidItem } from '../actions.js?v=1.0.102';
-import { deliver } from '../zalo.js';
 
 let el, filter = 'all', expandedBillId = null;
 
@@ -79,7 +78,6 @@ export default {
       try {
         await voidItem(b.id, it.id, it.qty, '', store.user.name);
         toast(`Đã hủy ${it.qty}${it.unit ? ` ${it.unit}` : ''} ${it.name}`);
-        deliver('kitchen', kitchenText({ tableName: b.tableName, items: [{ ...it }], by: store.user.name, at: Date.now(), cancel: true }), { title: 'Báo hủy món cho bếp' });
       } catch (err) {
         toast(err.message || 'Hủy món thất bại', 'err');
       }

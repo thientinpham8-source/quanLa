@@ -390,7 +390,6 @@ async function voidSent(itemId) {
   try {
     await voidItem(b.id, it.id, it.qty, '', store.user.name);
     toast(`Đã hủy ${it.qty}${it.unit ? ` ${it.unit}` : ''} ${it.name}`);
-    deliver('kitchen', kitchenText({ tableName: b.tableName, items: [{ ...it }], by: store.user.name, at: Date.now(), cancel: true }), { title: 'Báo hủy món cho bếp' });
     renderCart();
   } catch (e) { toast(e.message || 'Hủy món thất bại', 'err'); }
 }

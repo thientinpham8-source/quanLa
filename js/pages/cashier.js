@@ -184,8 +184,6 @@ async function doVoid(itemId) {
   try {
     await voidItem(billId, itemId, q, '', store.user.name);
     toast(`Đã hủy ${q}${it.unit ? ` ${it.unit}` : ''} ${it.name}`);
-    const b = bill();
-    deliver('kitchen', kitchenText({ tableName: b.tableName, items: [{ ...it, qty: q }], by: store.user.name, at: Date.now(), cancel: true }), { title: 'Báo hủy món cho bếp' });
   } catch (e) { toast(e.message || 'Hủy món thất bại', 'err'); }
 }
 

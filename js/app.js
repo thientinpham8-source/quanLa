@@ -9,9 +9,9 @@ import { APP_VERSION } from './config.js?v=1.0.84';
 
 import login from './pages/login.js?v=1.0.84';
 import tables from './pages/tables.js?v=1.0.84';
-import order from './pages/order.js?v=1.0.102';
-import orders from './pages/orders.js?v=1.0.102';
-import bill from './pages/cashier.js?v=1.0.102';
+import order from './pages/order.js?v=1.0.104';
+import orders from './pages/orders.js?v=1.0.104';
+import bill from './pages/cashier.js?v=1.0.104';
 import history from './pages/history.js?v=1.0.102';
 import reports from './pages/reports.js?v=1.0.84';
 import admin from './pages/admin.js?v=1.0.84';

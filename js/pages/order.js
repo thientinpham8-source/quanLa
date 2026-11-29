@@ -6,7 +6,7 @@ import { calc, rounds, kitchenText, kitchenPrintHTML, sumItems, itemCount } from
 import { sendItems, requestPayment, reopenBill, moveTable, mergeBills, voidItem, increaseBillItem, setAvailable } from '../actions.js?v=1.0.84';
 import { deliver } from '../zalo.js';
 
-let el, tableId, cart = [], cat = 'all', q = '', soldMode = false, sending = false, cartOpen = false;
+let el, tableId, cart = [], cat = 'all', q = '', soldMode = false, sending = false, cartOpen = false, menuOpen = false;
 
 const cartKey = () => 'ql_cart_' + tableId;
 const loadCart = () => { try { cart = JSON.parse(localStorage.getItem(cartKey()) || '[]'); } catch { cart = []; } };
@@ -61,7 +61,7 @@ function addToCart(menuId, delta = 1) {
 
 /* ---------- Render ---------- */
 function skeleton() {
-  el.innerHTML = `<div class="order-page ${soldMode ? 'soldmode' : ''}" id="op">
+  el.innerHTML = `<div class="order-page ${soldMode ? 'soldmode' : ''} ${menuOpen ? 'menu-open' : 'menu-closed'}" id="op">
     <section class="menu-pane">
       <div class="order-toolbar">
         <div class="pane-head" id="head"></div>
@@ -146,6 +146,7 @@ function renderCart() {
   pane.innerHTML = `
     <div class="cp-head"><h2>${icon('receipt')} Đơn ${esc(t?.name || '')}</h2>
       ${b ? `<button class="btn btn-sm" data-act="move">${icon('move')} Chuyển bàn</button><button class="btn btn-sm" data-act="merge">${icon('merge')} Ghép bàn</button>` : ''}
+      <button class="btn btn-sm ${menuOpen ? '' : 'btn-primary'}" data-act="${menuOpen ? 'closemenu' : 'openmenu'}">${icon(menuOpen ? 'check' : 'plus')} ${menuOpen ? 'Xong' : 'Thêm món mới'}</button>
       <button class="icon-btn sm only-mobile" data-act="closecart" aria-label="Đóng">${icon('x')}</button></div>
     <div class="cp-body">
       <div class="cp-sec"><span>Món mới · chưa gửi</span>${cart.length ? `<button class="text-danger xs bold" data-act="clear">Xóa hết</button>` : ''}</div>
@@ -168,11 +169,12 @@ function renderCart() {
       ${b ? `<div class="sum-row"><span>Đã gửi</span><b>${money(sent.subtotal)}</b></div>` : ''}
       ${cart.length ? `<div class="sum-row"><span>Món mới (${newCount})</span><b>${money(newTotal)}</b></div>` : ''}
       <div class="sum-row total"><span>Tạm tính</span><b>${money(sent.subtotal + newTotal)}</b></div>
-      <button class="btn btn-primary btn-lg btn-block" data-act="send" ${cart.length && !sending ? '' : 'disabled'}>${icon('send')} ${sending ? 'Đang gửi…' : `GỬI BẾP${newCount ? ` (${newCount} món)` : ''}`}</button>
-      ${b ? `<div class="btn-row">
-        ${b.status === 'waiting' ? `<button class="btn" data-act="reopen">Khách gọi thêm</button>` : `<button class="btn btn-accent" data-act="pay" ${b.items?.length ? '' : 'disabled'}>${icon('receipt')} Tính tiền</button>`}
-        ${isCashier ? `<a class="btn btn-dark" href="#/bill/${b.id}">${icon('cash')} Thanh toán</a>` : ''}
-      </div>` : ''}
+      ${b ? `<div class="btn-row order-primary-actions">
+        <button class="btn btn-primary btn-lg" data-act="send" ${cart.length && !sending ? '' : 'disabled'}>${icon('send')} ${sending ? 'Đang gửi…' : `GỬI BẾP${newCount ? ` (${newCount} món)` : ''}`}</button>
+        ${b.status === 'waiting' ? `<button class="btn btn-lg" data-act="reopen">Khách gọi thêm</button>` : `<button class="btn btn-accent btn-lg" data-act="pay" ${b.items?.length ? '' : 'disabled'}>${icon('receipt')} Tính tiền</button>`}
+      </div>
+      ${isCashier ? `<a class="btn btn-dark btn-block" href="#/bill/${b.id}">${icon('cash')} Thanh toán</a>` : ''}` :
+      `<button class="btn btn-primary btn-lg btn-block" data-act="send" ${cart.length && !sending ? '' : 'disabled'}>${icon('send')} ${sending ? 'Đang gửi…' : `GỬI BẾP${newCount ? ` (${newCount} món)` : ''}`}</button>`}
     </div>`;
 
   // Thanh dưới (điện thoại)
@@ -180,7 +182,10 @@ function renderCart() {
   if (b) {
     bar.innerHTML = `<button class="cb-info" data-act="openCartSheet"><span class="cb-count accent-count">${totalCount}</span><span class="cb-text"><b>${money(totalAmount)}</b><small>Bill tạm tính · chạm để xem món</small></span></button>
       <button class="btn btn-ghost cart-action-icon" data-act="move" aria-label="Chuyển bàn" title="Chuyển bàn">${icon('move')}</button><button class="btn btn-ghost cart-action-icon" data-act="merge" aria-label="Ghép bàn" title="Ghép bàn">${icon('merge')}</button>
-      ${cart.length ? `<button class="btn btn-primary" data-act="send" ${sending ? 'disabled' : ''}>${icon('send')} Gửi bếp</button>` : b.status === 'waiting' ? `<span class="pill st-waiting cart-status">Chờ TT</span>` : `<button class="btn btn-accent" data-act="pay" ${b.items?.length ? '' : 'disabled'}>Tính tiền</button>`}`;
+      <div class="cart-primary-actions">
+        <button class="btn btn-primary" data-act="send" ${cart.length && !sending ? '' : 'disabled'}>${icon('send')} Gửi bếp</button>
+        ${b.status === 'waiting' ? `<button class="btn" data-act="reopen">Khách gọi thêm</button>` : `<button class="btn btn-accent" data-act="pay" ${b.items?.length ? '' : 'disabled'}>${icon('receipt')} Tính tiền</button>`}
+      </div>`;
   } else if (cart.length) {
     bar.innerHTML = `<button class="cb-info" data-act="opencart"><span class="cb-count">${totalCount}</span><span class="cb-text"><b>${money(totalAmount)}</b><small>Bill tạm tính · chạm để xem món</small></span></button>
       <button class="btn btn-primary" data-act="send" ${sending ? 'disabled' : ''}>${icon('send')} Gửi bếp</button>`;
@@ -347,7 +352,7 @@ async function editNote(i) {
 export default {
   focus: true, flush: true,
   async mount(root, [tid]) {
-    el = root; tableId = tid; q = ''; soldMode = false; sending = false; cartOpen = false;
+    el = root; tableId = tid; q = ''; soldMode = false; sending = false; menuOpen = false; cartOpen = true;
     if (!store.categories.some(c => c.id === cat)) cat = store.categories[0]?.id || 'all';
     loadCart();
     skeleton(); renderHead(); renderCats(); renderMenu(); renderCart();
@@ -393,6 +398,23 @@ export default {
         case 'opencart': openOrderReceipt(); break;
         case 'openCartSheet': setCartOpen(true); break;
         case 'closecart': setCartOpen(false); break;
+        case 'openmenu':
+          menuOpen = true;
+          el.querySelector('#op').classList.remove('menu-closed');
+          el.querySelector('#op').classList.add('menu-open');
+          setCartOpen(false);
+          renderCats();
+          renderMenu();
+          renderCart();
+          el.querySelector('.menu-pane')?.scrollTo({ top: 0 });
+          break;
+        case 'closemenu':
+          menuOpen = false;
+          el.querySelector('#op').classList.remove('menu-open');
+          el.querySelector('#op').classList.add('menu-closed');
+          setCartOpen(true);
+          renderCart();
+          break;
         case 'soldmode': soldMode = !soldMode; el.querySelector('#op').classList.toggle('soldmode', soldMode); renderHead(); renderCats(); renderMenu(); break;
       }
     };

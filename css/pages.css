@@ -255,6 +255,10 @@
 .cart-bar .cb-text small { display: block; font-size: var(--font-xs); opacity: .7; line-height: var(--line-xs);}
 .cart-bar .btn { min-height: 46px; }
 .cart-bar .cart-action-icon { width: 42px; min-width: 42px; padding: 0; color: var(--brand); }
+.cart-primary-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); flex: 1; min-width: 0; }
+.cart-primary-actions > .btn { width: 100%; min-width: 0; white-space: normal; padding-inline: var(--space-2); }
+.order-primary-actions { width: 100%; }
+.order-primary-actions > .btn { width: 50%; min-width: 0; }
 .cart-fly-count { position: fixed; z-index: 120; display: grid; place-items: center; width: 34px; height: 30px; color: var(--brand); font-size: var(--font-sm); font-weight: 650; pointer-events: none; line-height: var(--line-sm);}
 .order-receipt { width: min(100%, 23.75rem); margin: 0 auto; padding: var(--space-4); color: #17231d; background: #fff; border: 1px dashed #b8c4bc; box-shadow: var(--shadow); font-variant-numeric: tabular-nums; }
 .order-receipt-brand, .order-receipt-caption { text-align: center; font-weight: 850; }

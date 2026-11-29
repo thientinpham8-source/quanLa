@@ -39,8 +39,8 @@
   .tgrid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 10.5rem), 1fr)); }
 }
 @media (max-width: 899px) {
-  .pay-grid > .pay-side { grid-row: 1; }
-  .pay-grid > .pay-details { grid-row: 2; }
+  .pay-grid > .pay-details { grid-row: 1; }
+  .pay-grid > .pay-side { grid-row: 2; }
   .order-page.menu-closed .menu-pane { display: none; }
   .order-page.menu-open .cart-pane,
   .order-page.menu-open .sheet-backdrop { display: none; }

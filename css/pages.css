@@ -375,6 +375,7 @@
 .pay-items .round-label { display: block; padding: var(--space-2) 0; border-top: 1px solid color-mix(in srgb, var(--text) 18%, var(--line)); }
 .pay-items .round-label:first-child { border-top: 0; }
 .pay-page .btn-row { justify-content: center; }
+.pay-page .pay-utility-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .pay-page .btn-row .btn { min-height: var(--control-h); border-color: var(--line-strong); font-weight: 600; box-shadow: none; }
 .pay-page .btn-row .btn:hover { border-color: var(--brand); background: var(--brand-50); color: var(--brand-600); }
 .pay-items .bill-qty { flex: 0 0 auto; }

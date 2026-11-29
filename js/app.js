@@ -11,7 +11,7 @@ import login from './pages/login.js?v=1.0.84';
 import tables from './pages/tables.js?v=1.0.84';
 import order from './pages/order.js?v=1.0.106';
 import orders from './pages/orders.js?v=1.0.104';
-import bill from './pages/cashier.js?v=1.0.104';
+import bill from './pages/cashier.js?v=1.0.109';
 import history from './pages/history.js?v=1.0.102';
 import reports from './pages/reports.js?v=1.0.84';
 import admin from './pages/admin.js?v=1.0.84';
@@ -153,8 +153,7 @@ function userMenu() {
   modal({
     title: 'Tài khoản',
     body: `<div class="row user-summary"><span class="avatar avatar-lg ${u.role}">${esc(initials(u.name))}</span>
-      <div><b class="user-name">${esc(u.name)}</b><div class="muted small">Vai trò: ${ROLE_NAME[u.role]}</div></div></div>
-      <div class="notice mt">${icon('info')}<div>Dữ liệu: <b>${db.mode === 'local' ? 'Chế độ demo (lưu trên trình duyệt này)' : 'Firebase – đồng bộ mọi thiết bị'}</b></div></div>`,
+      <div><b class="user-name">${esc(u.name)}</b><div class="muted small">Vai trò: ${ROLE_NAME[u.role]}</div></div></div>`,
     foot: `<button class="btn btn-danger-soft" data-lo>${icon('logout')} Đăng xuất</button>`,
     onMount: api => {
       api.$('[data-lo]').onclick = () => { api.close(); logout(); };

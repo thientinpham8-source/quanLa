@@ -8,7 +8,7 @@ import { unlockAudio, watchBills } from './notify.js?v=1.0.59';
 import { APP_VERSION } from './config.js?v=1.0.72';
 
 import login from './pages/login.js?v=1.0.59';
-import tables from './pages/tables.js?v=1.0.74';
+import tables from './pages/tables.js?v=1.0.78';
 import order from './pages/order.js?v=1.0.74';
 import orders from './pages/orders.js?v=1.0.74';
 import bill from './pages/cashier.js?v=1.0.76';

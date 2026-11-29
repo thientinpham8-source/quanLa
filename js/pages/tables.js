@@ -17,7 +17,7 @@ function tableCard(t) {
   const readyTickets = b ? store.kitchenTickets.filter(ticket => ticket.billId === b.id) : [];
   const kitchenReady = readyTickets.length > 0 && readyTickets.every(ticket => ticket.status === 'ready');
   const statusLabel = st === 'empty' ? 'trống' : st === 'waiting' ? 'chờ thanh toán' : kitchenReady ? 'đủ món' : 'đang phục vụ';
-  return `<div class="card tcard st-${st} ${long ? 'long' : ''} ${selectedTableId === t.id ? 'selected' : ''}" data-id="${t.id}">
+  return `<div class="card tcard st-${st} ${long ? 'long' : ''} ${selectedTableId === t.id ? 'selected' : ''}" data-id="${t.id}" data-watermark="${esc(t.name.match(/\d+/)?.[0] || '')}">
     ${isNew ? '<span class="new-dot" aria-label="Có cập nhật mới"></span>' : ''}
     ${kitchenReady ? `<button class="kitchen-ready-check" data-act="serve-kitchen" data-id="${b.id}" title="Đã mang món ra" aria-label="Xác nhận đã mang món ra ${esc(t.name)}">${icon('check')}</button>` : ''}
     <button class="tc-main" aria-label="${esc(t.name)}: ${statusLabel}">

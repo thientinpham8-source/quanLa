@@ -677,6 +677,32 @@
   border-radius: var(--radius-lg);
   border-width: 1px;
   box-shadow: none;
+  isolation: isolate;
+}
+.tcard::before {
+  content: attr(data-watermark);
+  position: absolute;
+  inset: 50% auto auto 50%;
+  z-index: 0;
+  transform: translate(-50%, -50%);
+  color: var(--brand-600);
+  opacity: .2;
+  font-size: clamp(3rem, 22vw, 7rem);
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  pointer-events: none;
+}
+.tcard.st-waiting::before {
+  color: var(--accent-600);
+}
+.tcard .tc-main,
+.tcard .tc-acts {
+  position: relative;
+  z-index: 1;
+}
+.tcard .new-dot {
+  z-index: 1;
 }
 .tcard:hover {
   transform: translateY(-2px);
@@ -686,6 +712,7 @@
 .tcard.st-serving {
   border-color: var(--brand-100);
   border-inline-start: 4px solid var(--brand-600);
+  background: var(--brand-50);
 }
 .tcard.st-waiting {
   border-color: #efd7ad;

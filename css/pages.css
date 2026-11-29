@@ -255,6 +255,9 @@
 }
 .cart-bar .cb-info { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); padding: 0 var(--space-2); color: inherit; text-align: left; }
 .cart-bar .cb-items { display: inline-flex; align-items: center; gap: var(--space-1); }
+.cart-bar .cb-info-empty { justify-content: flex-start; }
+.cart-bar .cb-text.cb-empty { flex-direction: row; align-items: baseline; gap: var(--space-2); }
+.cart-bar .cb-text.cb-empty small { display: inline; }
 .cart-bar .cb-count { min-width: 24px; color: var(--brand); display: grid; place-items: center; font-weight: 650; padding: 0 var(--space-1); }
 .cart-bar .cb-text { display: flex; flex-direction: column; align-items: flex-end; line-height: var(--line-sm); }
 .cart-bar .cb-text b { font-weight: 650; }

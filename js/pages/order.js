@@ -3,7 +3,7 @@ import { store, tableById, billOfTable, menuById } from '../store.js?v=1.0.84';
 import { icon, toast, modal, confirmBox, promptBox, pickBox, setTitle } from '../ui.js';
 import { esc, money, norm, fmtTime, minutesSince, dur } from '../utils.js';
 import { calc, rounds, kitchenText, kitchenPrintHTML, sumItems, itemCount } from '../bill.js?v=1.0.84';
-import { sendItems, requestPayment, reopenBill, moveTable, mergeBills, voidItem, increaseBillItem, setAvailable } from '../actions.js?v=1.0.84';
+import { sendItems, requestPayment, reopenBill, moveTable, mergeBills, voidItem, increaseBillItem, setAvailable, defaultUnit } from '../actions.js?v=1.0.84';
 import { deliver } from '../zalo.js';
 
 let el, tableId, cart = [], cat = 'all', q = '', soldMode = false, sending = false, cartOpen = false, menuOpen = false;
@@ -13,7 +13,7 @@ const loadCart = () => { try { cart = JSON.parse(localStorage.getItem(cartKey())
 const saveCart = () => { cart.length ? localStorage.setItem(cartKey(), JSON.stringify(cart)) : localStorage.removeItem(cartKey()); };
 const qtyOf = menuId => cart.filter(c => c.menuId === menuId).reduce((s, c) => s + c.qty, 0);
 
-function animateAddToBill(startRect) {
+function animateAddToBill(startRect, amount = 1) {
   if (!startRect || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   requestAnimationFrame(() => {
     const target = el.querySelector('#cartBar .cb-count');
@@ -21,7 +21,7 @@ function animateAddToBill(startRect) {
     const end = target.getBoundingClientRect();
     const fly = document.createElement('span');
     fly.className = 'cart-fly-count';
-    fly.textContent = '+1';
+    fly.textContent = `+${amount}`;
     fly.style.left = `${startRect.left + startRect.width / 2 - 17}px`;
     fly.style.top = `${startRect.top + startRect.height / 2 - 15}px`;
     document.body.appendChild(fly);
@@ -57,6 +57,84 @@ function addToCart(menuId, delta = 1) {
     if (cart[idx].qty <= 0) cart.splice(idx, 1);
   }
   saveCart(); renderMenu(); renderCart();
+}
+
+function isDrinkItem(item) {
+  const category = store.categories.find(c => c.id === item?.categoryId);
+  return /bia|rượu/i.test(category?.name || '');
+}
+
+async function addDrinkToCart(item) {
+  if (item.available === false) return toast(`${item.name} đã hết`, 'warn');
+  const unit = item.unit || defaultUnit(item.name);
+  const packSize = Math.max(1, Number(item.packSize) || 24);
+  const needsPrice = !(Number(item.price) > 0);
+  if (needsPrice && !item.priceLabel) return toast('Món này chưa có giá bán để tính bill', 'warn');
+  const dialog = modal({
+    title: `Thêm ${item.name}`,
+    body: `<div class="grid-2">
+        <label class="field"><span>Số lượng</span><input class="input" type="number" id="drinkQty" min="1" step="1" value="1"></label>
+        <label class="field"><span>Đơn vị</span><select class="input" id="drinkUnit"><option value="unit">${esc(unit)} lẻ</option><option value="pack">Thùng (${packSize} ${esc(unit.toLowerCase())})</option></select></label>
+      </div>
+      ${needsPrice ? `<label class="field mt"><span>Giá bán mỗi ${esc(unit.toLowerCase())}</span><input class="input" type="number" id="drinkPrice" min="1" step="1000" placeholder="${esc(item.priceLabel)}"></label>` : ''}
+      <p class="small muted mt" id="drinkTotal"></p>`,
+    foot: '<button class="btn" data-close>Hủy</button><button class="btn btn-primary" data-ok>Thêm vào đơn</button>',
+    onMount: api => {
+      const qtyInput = api.$('#drinkQty');
+      const unitInput = api.$('#drinkUnit');
+      const priceInput = needsPrice ? api.$('#drinkPrice') : null;
+      const updateTotal = () => {
+        const quantity = Number(qtyInput.value);
+        const basePrice = Number(priceInput?.value || item.price);
+        const multiplier = unitInput.value === 'pack' ? packSize : 1;
+        api.$('#drinkTotal').textContent = Number.isInteger(quantity) && quantity > 0 && basePrice > 0
+          ? `Tạm tính: ${money(quantity * basePrice * multiplier)}`
+          : '';
+      };
+      qtyInput.addEventListener('input', updateTotal);
+      unitInput.addEventListener('change', updateTotal);
+      priceInput?.addEventListener('input', updateTotal);
+      api.$('[data-ok]').onclick = () => {
+        const quantity = Number(qtyInput.value);
+        const basePrice = Number(priceInput?.value || item.price);
+        if (!Number.isInteger(quantity) || quantity <= 0) {
+          toast('Số lượng phải là số nguyên lớn hơn 0', 'warn');
+          qtyInput.focus();
+          return;
+        }
+        if (!Number.isFinite(basePrice) || basePrice <= 0) {
+          toast('Vui lòng nhập giá bán hợp lệ', 'warn');
+          priceInput?.focus();
+          return;
+        }
+        const isPack = unitInput.value === 'pack';
+        api.close({
+          quantity,
+          unit: isPack ? 'Thùng' : unit,
+          price: basePrice * (isPack ? packSize : 1),
+          stockQtyPerUnit: isPack ? packSize : 1,
+        });
+      };
+      updateTotal();
+    },
+  });
+  const selection = await dialog.result;
+  if (!selection) return;
+  const line = cart.find(c => c.menuId === item.id && c.unit === selection.unit && c.price === selection.price && !c.note);
+  if (line) line.qty += selection.quantity;
+  else cart.push({
+    key: `${item.id}|${selection.unit}|${selection.price}`,
+    menuId: item.id,
+    name: item.name,
+    price: selection.price,
+    qty: selection.quantity,
+    unit: selection.unit,
+    stockQtyPerUnit: selection.stockQtyPerUnit,
+    note: '',
+  });
+  saveCart();
+  renderMenu();
+  renderCart();
 }
 
 /* ---------- Render ---------- */
@@ -154,13 +232,13 @@ function renderCart() {
         <div class="cline">
           <div class="cl-main"><div class="cl-name">${esc(c.name)}</div>
             <button class="cl-note ${c.note ? 'has' : ''}" data-act="note" data-i="${i}">${icon('note')}<span class="ellipsis">${esc(c.note || 'Ghi chú')}</span></button></div>
-          <div class="qty"><button data-act="cdec" data-i="${i}" aria-label="Bớt">${icon(c.qty > 1 ? 'minus' : 'trash')}</button><span>${c.qty}</span><button data-act="cinc" data-i="${i}" aria-label="Thêm">${icon('plus')}</button></div>
+          <div class="qty"><button data-act="cdec" data-i="${i}" aria-label="Bớt">${icon(c.qty > 1 ? 'minus' : 'trash')}</button><span>${c.qty}${c.unit ? ` ${esc(c.unit)}` : ''}</span><button data-act="cinc" data-i="${i}" aria-label="Thêm">${icon('plus')}</button></div>
           <div class="cl-sum">${money(c.qty * c.price)}</div>
         </div>`).join('') : `<div class="muted small order-hint">Chạm vào món bên ${matchMedia('(min-width:900px)').matches ? 'trái' : 'dưới'} để thêm.</div>`}
     ${b && b.items?.length ? `<div class="cp-sec"><span>Đã gửi bếp</span><span>${sent.count} món</span></div>
         ${rounds(b).map(r => `<div class="round"><div class="round-h"><span>Lần ${r.round} · ${fmtTime(r.at)}</span><span>${esc(r.by || '')}</span></div>
           ${r.items.map(it => `<div class="sline ${it.void ? 'void' : ''}">
-            ${it.void ? `<span class="sq">${it.qty}</span>` : `<div class="qty bill-qty"><button data-act="decSent" data-id="${it.id}" aria-label="Bớt một ${esc(it.name)}">${icon('minus')}</button><span>${it.qty}</span><button data-act="incSent" data-id="${it.id}" aria-label="Thêm một ${esc(it.name)}">${icon('plus')}</button></div>`}
+            ${it.void ? `<span class="sq">${it.qty}${it.unit ? ` ${esc(it.unit)}` : ''}</span>` : `<div class="qty bill-qty"><button data-act="decSent" data-id="${it.id}" aria-label="Bớt một ${esc(it.unit || '')} ${esc(it.name)}">${icon('minus')}</button><span>${it.qty}${it.unit ? ` ${esc(it.unit)}` : ''}</span><button data-act="incSent" data-id="${it.id}" aria-label="Thêm một ${esc(it.unit || '')} ${esc(it.name)}">${icon('plus')}</button></div>`}
             <span class="sn">${esc(it.name)}${it.note ? `<small>${esc(it.note)}</small>` : ''}${it.void ? `<small>Đã hủy: ${esc(it.voidReason || '')}</small>` : ''}</span><span class="sm">${money(it.qty * it.price)}</span>${store.user.role === 'cashier' && !it.void ? `<button class="icon-btn sm danger" data-act="voidsent" data-id="${it.id}" aria-label="Hủy món">${icon('x')}</button>` : ''}
           </div>`).join('')}
         </div>`).join('')}` : ''}
@@ -189,14 +267,14 @@ function renderCart() {
   } else if (cart.length) {
     bar.innerHTML = `<button class="cb-info" data-act="opencart"><span class="cb-items"><span class="cb-count">${totalCount}</span><span>món</span></span><span class="cb-text"><small>Tạm tính</small><b>${money(totalAmount)}</b></span></button>
       <button class="btn btn-primary" data-act="send" ${sending ? 'disabled' : ''}>${icon('send')} Gửi bếp</button>`;
-  } else bar.innerHTML = `<span class="cb-info"><span class="cb-text"><b>Bàn trống</b><small>Chọn món để mở bàn</small></span></span>`;
+  } else bar.innerHTML = `<span class="cb-info cb-info-empty"><span class="cb-text cb-empty"><b>Bàn trống</b><small>Chọn món để mở bàn</small></span></span>`;
 }
 
 function openOrderReceipt() {
   const t = tableById(tableId), b = billOfTable(t);
   const sent = b ? calc(b) : { items: [], subtotal: 0, count: 0 };
   const newCount = itemCount(cart), newTotal = sumItems(cart);
-  const rows = items => items.map(it => `<div class="order-receipt-row"><span class="order-receipt-qty">${it.qty} ×</span><span class="order-receipt-name">${esc(it.name)}${it.note ? `<small>${esc(it.note)}</small>` : ''}</span><b>${money(it.qty * it.price)}</b></div>`).join('');
+  const rows = items => items.map(it => `<div class="order-receipt-row"><span class="order-receipt-qty">${it.qty}${it.unit ? ` ${esc(it.unit)}` : ''} ×</span><span class="order-receipt-name">${esc(it.name)}${it.note ? `<small>${esc(it.note)}</small>` : ''}</span><b>${money(it.qty * it.price)}</b></div>`).join('');
   const sentRows = b ? rounds(b).map(r => {
     const live = r.items.filter(it => !it.void);
     return live.length ? `<div class="order-receipt-subhead">Đã gửi bếp · lần ${r.round}</div>${rows(live)}` : '';
@@ -352,7 +430,10 @@ async function editNote(i) {
 export default {
   focus: true, flush: true,
   async mount(root, [tid]) {
-    el = root; tableId = tid; q = ''; soldMode = false; sending = false; menuOpen = false; cartOpen = true;
+    el = root; tableId = tid; q = ''; soldMode = false; sending = false;
+    const hasBill = !!billOfTable(tableById(tid));
+    menuOpen = !hasBill;
+    cartOpen = hasBill;
     if (!store.categories.some(c => c.id === cat)) cat = store.categories[0]?.id || 'all';
     loadCart();
     skeleton(); renderHead(); renderCats(); renderMenu(); renderCart();
@@ -378,8 +459,11 @@ export default {
           else {
             const sourceRect = t.querySelector('.add')?.getBoundingClientRect();
             const before = qtyOf(t.dataset.id);
-            addToCart(t.dataset.id, 1);
-            if (qtyOf(t.dataset.id) > before) animateAddToBill(sourceRect);
+            const item = menuById(t.dataset.id);
+            if (isDrinkItem(item)) await addDrinkToCart(item);
+            else addToCart(t.dataset.id, 1);
+            const added = qtyOf(t.dataset.id) - before;
+            if (added > 0) animateAddToBill(sourceRect, added);
           }
           break;
         case 'dec': e.stopPropagation(); addToCart(t.dataset.id, -1); break;
@@ -397,7 +481,10 @@ export default {
         case 'decSent': adjustSentQty(t.dataset.id, -1); break;
         case 'opencart': openOrderReceipt(); break;
         case 'openCartSheet': setCartOpen(true); break;
-        case 'closecart': setCartOpen(false); break;
+        case 'closecart':
+          if (!menuOpen) location.hash = '#/tables';
+          else setCartOpen(false);
+          break;
         case 'openmenu':
           menuOpen = true;
           el.querySelector('#op').classList.remove('menu-closed');

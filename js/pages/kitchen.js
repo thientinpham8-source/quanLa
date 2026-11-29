@@ -46,7 +46,7 @@ function ticketHTML(ticket, action, duplicates) {
         const nameKey = normalizeDishName(item.name);
         const duplicateCount = item.void ? 0 : duplicates.get(nameKey) || 0;
         return `<div class="kitchen-ticket-item ${item.void ? 'void' : ''} ${duplicateCount ? 'is-duplicate' : ''}">
-          <b>${Number(item.qty) || 0}×</b>
+          <b>${Number(item.qty) || 0}${item.unit ? ` ${esc(item.unit)}` : ''}×</b>
           <span>${esc(item.name)}${item.note ? `<small>${esc(item.note)}</small>` : ''}${duplicateCount ? `<small class="kitchen-duplicate">Có ở ${duplicateCount} phiếu</small>` : ''}${item.void ? `<small class="text-danger">Đã hủy${item.voidReason ? ` · ${esc(item.voidReason)}` : ''}</small>` : ''}</span>
         </div>`;
       }).join('')}</div>

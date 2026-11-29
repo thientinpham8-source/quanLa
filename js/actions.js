@@ -48,12 +48,16 @@ export async function sendItems(tableId, cart, by) {
   const bill = store.bills[billId] || await db.get('bills', billId);
   const round = (bill?.rounds || 0) + 1;
   const at = Date.now();
-  const items = cart.map(c => ({ id: uid(), menuId: c.menuId, name: c.name, price: c.price, qty: c.qty, note: c.note || '', round, by, at }));
+  const items = cart.map(c => ({
+    id: uid(), menuId: c.menuId, name: c.name, price: c.price, qty: c.qty,
+    unit: c.unit || '', stockQtyPerUnit: Number(c.stockQtyPerUnit) || 1,
+    note: c.note || '', round, by, at,
+  }));
   const ticketId = db.newId();
   const ticket = {
     billId, tableId, tableName: bill?.tableName || tableById(tableId)?.name,
     round, kind: 'order',
-    items: items.map(({ id, name, qty, note }) => ({ id, name, qty, note })),
+    items: items.map(({ id, name, qty, unit, note }) => ({ id, name, qty, unit, note })),
     status: 'waiting', createdAt: at, createdBy: by, updatedAt: at,
   };
   const patch = { items: F.arrayUnion(...items), rounds: F.increment(1), staff: F.arrayUnion(by), updatedAt: at, lastBy: by };
@@ -192,7 +196,7 @@ export async function increaseBillItem(billId, itemId, { sendToKitchen = true } 
     if (sendToKitchen) {
       ops.push(['set', 'kitchen_tickets', ticketId, {
         billId, tableId: bill.tableId, tableName: bill.tableName, round: (bill.rounds || 0) + 1, kind: 'additional',
-        items: [{ id: additionId, name: source.name, qty: 1, note: source.note || '' }],
+        items: [{ id: additionId, name: source.name, qty: 1, unit: source.unit || '', note: source.note || '' }],
         status: 'waiting', createdAt: at, createdBy: by, updatedAt: at,
       }]);
       if (bill.status === 'waiting') ops.push(['update', 'tables', bill.tableId, { status: 'serving' }]);
@@ -369,7 +373,7 @@ export async function completePayment(billId, { discount, surcharge, pay }, by) 
     for (const it of bill.items || []) {
       if (it.void) continue;
       if (!it.menuId) continue;
-      map[it.menuId] = (map[it.menuId] || 0) + (Number(it.qty) || 1);
+      map[it.menuId] = (map[it.menuId] || 0) + (Number(it.qty) || 1) * (Number(it.stockQtyPerUnit) || 1);
     }
     return map;
   };

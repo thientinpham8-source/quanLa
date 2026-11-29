@@ -46,8 +46,8 @@ export function showBill(b) {
     body: `<div class="stack-sm">
       <div class="row wrap"><span class="pill st-${b.status}">${ST[b.status] || b.status}</span><span class="xs muted">Vào ${fmtTime(b.openedAt)} · Ra ${fmtTime(b.closedAt)} · TN: ${esc(b.closedBy || '')} · Order: ${esc((b.staff || []).join(', '))}</span></div>
       ${b.cancelReason ? `<div class="notice warn">${icon('alert')}<div>Lý do hủy: ${esc(b.cancelReason)}</div></div>` : ''}
-      <div class="pay-items">${groupItems(c.items).map(i => `<div class="sline"><span class="sq">${i.qty}</span><span class="sn">${esc(i.name)} <span class="xs muted">× ${num(i.price)}</span>${i.note ? `<small>${esc(i.note)}</small>` : ''}</span><span class="sm">${money(i.qty * i.price)}</span></div>`).join('')}
-      ${(b.items || []).filter(i => i.void).map(i => `<div class="sline void"><span class="sq">${i.qty}</span><span class="sn">${esc(i.name)}<small>Hủy: ${esc(i.voidReason || '')}</small></span><span class="sm">${money(i.qty * i.price)}</span></div>`).join('')}</div>
+      <div class="pay-items">${groupItems(c.items).map(i => `<div class="sline"><span class="sq">${i.qty}${i.unit ? ` ${esc(i.unit)}` : ''}</span><span class="sn">${esc(i.name)} <span class="xs muted">× ${num(i.price)}</span>${i.note ? `<small>${esc(i.note)}</small>` : ''}</span><span class="sm">${money(i.qty * i.price)}</span></div>`).join('')}
+      ${(b.items || []).filter(i => i.void).map(i => `<div class="sline void"><span class="sq">${i.qty}${i.unit ? ` ${esc(i.unit)}` : ''}</span><span class="sn">${esc(i.name)}<small>Hủy: ${esc(i.voidReason || '')}</small></span><span class="sm">${money(i.qty * i.price)}</span></div>`).join('')}</div>
       <div class="divider"></div>
       <div class="sum-row"><span>Tạm tính</span><b>${money(c.subtotal)}</b></div>
       ${c.discountAmt ? `<div class="sum-row"><span>${esc(adjLabel(b.discount, 'Giảm giá'))}</span><b>-${money(c.discountAmt)}</b></div>` : ''}

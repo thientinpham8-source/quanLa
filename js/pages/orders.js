@@ -27,7 +27,7 @@ function render() {
         ${rounds(b).map(r => `<section class="order-detail-round">
           <div class="xs muted bold">LẦN ${r.round} · ${fmtTime(r.at)}${r.by ? ` · ${esc(r.by)}` : ''}</div>
           ${r.items.map(it => `<div class="order-detail-item ${it.void ? 'void' : ''}">
-            <span class="order-detail-qty">${it.qty} ×</span>
+            <span class="order-detail-qty">${it.qty}${it.unit ? ` ${esc(it.unit)}` : ''} ×</span>
             <span class="order-detail-name">${esc(it.name)}${it.note ? `<small>${esc(it.note)}</small>` : ''}${it.void ? `<small>Đã hủy: ${esc(it.voidReason || '')}</small>` : ''}</span>
             <b>${money(it.qty * it.price)}</b>
             ${!it.void && ['open', 'waiting'].includes(b.status) ? `<button class="btn btn-sm btn-danger" data-void-item="${esc(b.id)}" data-item-id="${esc(it.id)}">Hủy món</button>` : ''}

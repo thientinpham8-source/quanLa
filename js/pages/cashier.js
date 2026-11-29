@@ -73,7 +73,7 @@ function renderItems() {
   box.innerHTML = rounds(b).map(r => `
     <div class="xs muted bold round-label">LẦN ${r.round} · ${fmtTime(r.at)} · ${esc(r.by || '')}</div>
     ${r.items.map(it => `<div class="sline ${it.void ? 'void' : ''}">
-      ${it.void ? `<span class="sq">${it.qty}</span>` : `<div class="qty bill-qty"><button data-act="decQty" data-id="${it.id}" aria-label="Bớt một ${esc(it.name)}">${icon('minus')}</button><span>${it.qty}</span><button data-act="incQty" data-id="${it.id}" aria-label="Thêm một ${esc(it.name)}">${icon('plus')}</button></div>`}
+      ${it.void ? `<span class="sq">${it.qty}${it.unit ? ` ${esc(it.unit)}` : ''}</span>` : `<div class="qty bill-qty"><button data-act="decQty" data-id="${it.id}" aria-label="Bớt một ${esc(it.unit || '')} ${esc(it.name)}">${icon('minus')}</button><span>${it.qty}${it.unit ? ` ${esc(it.unit)}` : ''}</span><button data-act="incQty" data-id="${it.id}" aria-label="Thêm một ${esc(it.unit || '')} ${esc(it.name)}">${icon('plus')}</button></div>`}
       <span class="sn"><b class="bold">${esc(it.name)}</b> <span class="xs muted">× ${num(it.price)}</span>
         ${it.note ? `<small>${esc(it.note)}</small>` : ''}${it.void ? `<small>Hủy: ${esc(it.voidReason || '')} (${esc(it.voidBy || '')})</small>` : ''}</span>
       <span class="sm">${money(it.qty * it.price)}</span>

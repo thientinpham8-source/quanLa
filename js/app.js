@@ -9,7 +9,7 @@ import { APP_VERSION } from './config.js?v=1.0.84';
 
 import login from './pages/login.js?v=1.0.84';
 import tables from './pages/tables.js?v=1.0.84';
-import order from './pages/order.js?v=1.0.94';
+import order from './pages/order.js?v=1.0.97';
 import orders from './pages/orders.js?v=1.0.84';
 import bill from './pages/cashier.js?v=1.0.84';
 import history from './pages/history.js?v=1.0.84';

@@ -14,6 +14,7 @@ export const bankName = bin => BANKS.find(b => b[0] === bin)?.[1] || '';
 export const liveItems = bill => (bill?.items || []).filter(i => !i.void);
 export const itemCount = items => items.reduce((s, i) => s + i.qty, 0);
 export const sumItems = items => items.reduce((s, i) => s + i.price * i.qty, 0);
+export const itemQtyLabel = item => `${item.qty}${item.unit ? ` ${item.unit}` : ''}`;
 
 export function adjAmount(adj, subtotal) {
   if (!adj || !adj.value) return 0;
@@ -40,7 +41,7 @@ export const adjLabel = (adj, fallback) => {
 export function groupItems(items) {
   const m = new Map();
   for (const it of items) {
-    const k = `${it.menuId}|${it.price}|${it.note || ''}`;
+    const k = `${it.menuId}|${it.price}|${it.unit || ''}|${it.note || ''}`;
     const g = m.get(k);
     if (g) g.qty += it.qty; else m.set(k, { ...it });
   }
@@ -74,7 +75,7 @@ export function kitchenText({ tableName, round, items, by, at, cancel = false, r
     HR,
   ];
   for (const it of items) {
-    lines.push(`${it.qty} x ${it.name}`);
+    lines.push(`${itemQtyLabel(it)} x ${it.name}`);
     if (it.note) lines.push(`   ↳ ${it.note}`);
   }
   lines.push(HR);
@@ -99,7 +100,7 @@ export function billText(bill, { draft = false } = {}) {
     HR,
   ];
   for (const it of groupItems(c.items)) {
-    lines.push(`${it.name} x${it.qty} = ${num(it.price * it.qty)}`);
+    lines.push(`${it.name} x${itemQtyLabel(it)} = ${num(it.price * it.qty)}`);
     if (it.note) lines.push(`   (${it.note})`);
   }
   lines.push(HR, `Tạm tính: ${money(c.subtotal)}`);
@@ -160,7 +161,7 @@ export function billPrintHTML(bill, { draft = false } = {}) {
   ${bill.closedBy ? `<div>Thu ngân: ${esc(bill.closedBy)}</div>` : ''}
   <div class="r-hr"></div>
   <table class="r-tb bill-items"><thead><tr><th>STT</th><th>Tên món ăn</th><th>Số lượng</th><th>Thành tiền</th></tr></thead><tbody>
-  ${groupItems(c.items).map((it, index) => `<tr><td class="q">${index + 1}</td><td><b>${esc(it.name)}</b></td><td class="q">${it.qty}</td><td class="m">${num(it.qty * it.price)}</td></tr>`).join('')}
+  ${groupItems(c.items).map((it, index) => `<tr><td class="q">${index + 1}</td><td><b>${esc(it.name)}</b></td><td class="q">${itemQtyLabel(it)}</td><td class="m">${num(it.qty * it.price)}</td></tr>`).join('')}
   </tbody></table>
   ${s.print?.showSubtotal !== false ? `<div class="r-row"><span>Tạm tính</span><span>${money(c.subtotal)}</span></div>` : ''}
   ${c.discountAmt ? `<div class="r-row"><span>${esc(adjLabel(bill.discount, 'Giảm giá'))}</span><span>-${money(c.discountAmt)}</span></div>` : ''}
@@ -173,7 +174,7 @@ export function kitchenPrintHTML({ tableName, round, items, by, at }) {
   <div class="r-c r-big">${esc(tableName.toUpperCase())}</div>
   <div class="r-c">${fmtTime(at)} · ${esc(by)}</div>
   <div class="r-hr"></div>
-  ${items.map(it => `<div class="r-k-item">${it.qty} x ${esc(it.name)}</div>${it.note ? `<div class="r-k-note">→ ${esc(it.note)}</div>` : ''}`).join('')}
+  ${items.map(it => `<div class="r-k-item">${itemQtyLabel(it)} x ${esc(it.name)}</div>${it.note ? `<div class="r-k-note">→ ${esc(it.note)}</div>` : ''}`).join('')}
   <div class="r-hr"></div>
   <div class="r-c">Tổng: ${itemCount(items)} món</div>`;
 }

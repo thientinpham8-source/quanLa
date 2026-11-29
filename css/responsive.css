@@ -176,6 +176,27 @@
   :root {
     --gutter: 12px;
   }
+  .admin-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-1);
+    overflow: visible;
+    width: 100%;
+  }
+  .admin-tabs .chip {
+    width: 100%;
+    min-width: 0;
+    justify-content: center;
+    gap: 2px;
+    padding-inline: 2px;
+    font-size: clamp(10px, 2.8vw, 11px);
+    white-space: nowrap;
+  }
+  .admin-tabs .chip svg.i {
+    flex: none;
+    width: 14px;
+    height: 14px;
+  }
   .login {
     padding-inline: 16px;
   }
@@ -198,24 +219,67 @@
   }
   .table-toolbar .table-areas {
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     overflow: visible;
   }
   .table-toolbar .table-areas .chip {
-    flex: 1 1 5.5rem;
+    flex: 1 1 0;
     min-width: 0;
     justify-content: center;
+    gap: 2px;
+    padding-inline: 2px;
+    font-size: clamp(10px, 2.8vw, 11px);
     text-align: center;
-    white-space: normal;
+    white-space: nowrap;
+  }
+  .table-toolbar .table-areas .chip .cnt {
+    min-width: 1rem;
+    padding-inline: 2px;
+    font-size: 10px;
+  }
+  .chips.mb:has([data-f]) {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-1);
+    overflow: visible;
+    width: 100%;
+  }
+  .chips.mb:has([data-f]) .chip {
+    width: 100%;
+    min-width: 0;
+    justify-content: center;
+    gap: 2px;
+    padding-inline: 2px;
+    font-size: clamp(10px, 2.8vw, 11px);
+    white-space: nowrap;
+  }
+  .chips.mb:has([data-f]) .chip .cnt {
+    min-width: 1rem;
+    padding-inline: 2px;
+    font-size: 10px;
   }
   .stats {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: minmax(0, .8fr) minmax(0, 1fr) minmax(0, 1.4fr);
+    gap: var(--space-1);
   }
   .stat {
     justify-content: center;
     min-width: 0;
-    padding-inline: 6px;
+    gap: 2px;
+    padding-inline: 3px;
+    font-size: clamp(10px, 2.8vw, 11px);
+    white-space: nowrap;
+  }
+  .stat .dot {
+    flex: 0 0 6px;
+    width: 6px;
+    height: 6px;
+  }
+  .stat-count {
+    min-width: 1rem;
+    padding-inline: 2px;
+    font-size: 10px;
   }
   .tgrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));

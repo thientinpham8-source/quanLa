@@ -1,5 +1,5 @@
 // ===== Thông báo: chuông (Web Audio – không cần file âm thanh), rung, toast =====
-import { store, onChange, emit } from './store.js?v=1.0.59';
+import { store, onChange, emit } from './store.js?v=1.0.84';
 import { toast } from './ui.js';
 
 let ctx = null;

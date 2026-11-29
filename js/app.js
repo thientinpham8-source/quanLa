@@ -1,24 +1,24 @@
 // ===== Khởi động ứng dụng + điều hướng =====
-import { initDB, db } from './db.js?v=1.0.59';
-import { store, startSync, onChange, seedIfNeeded } from './store.js?v=1.0.82';
-import { restore, logout, ROLE_NAME } from './auth.js?v=1.0.59';
+import { initDB, db } from './db.js?v=1.0.84';
+import { store, startSync, onChange, seedIfNeeded } from './store.js?v=1.0.84';
+import { restore, logout, ROLE_NAME } from './auth.js?v=1.0.84';
 import { icon, logo, toast, modal } from './ui.js';
 import { esc, initials } from './utils.js';
-import { unlockAudio, watchBills } from './notify.js?v=1.0.59';
-import { APP_VERSION } from './config.js?v=1.0.72';
+import { unlockAudio, watchBills } from './notify.js?v=1.0.84';
+import { APP_VERSION } from './config.js?v=1.0.84';
 
-import login from './pages/login.js?v=1.0.59';
-import tables from './pages/tables.js?v=1.0.78';
-import order from './pages/order.js?v=1.0.74';
-import orders from './pages/orders.js?v=1.0.74';
-import bill from './pages/cashier.js?v=1.0.82';
-import history from './pages/history.js?v=1.0.59';
-import reports from './pages/reports.js?v=1.0.74';
-import admin from './pages/admin.js?v=1.0.77';
-import soldout from './pages/soldout.js?v=1.0.59';
-import printer from './pages/printer.js?v=1.0.59';
-import inventory from './pages/inventory.js?v=1.0.82';
-import kitchen from './pages/kitchen.js?v=1.0.65';
+import login from './pages/login.js?v=1.0.84';
+import tables from './pages/tables.js?v=1.0.84';
+import order from './pages/order.js?v=1.0.84';
+import orders from './pages/orders.js?v=1.0.84';
+import bill from './pages/cashier.js?v=1.0.84';
+import history from './pages/history.js?v=1.0.84';
+import reports from './pages/reports.js?v=1.0.84';
+import admin from './pages/admin.js?v=1.0.84';
+import soldout from './pages/soldout.js?v=1.0.84';
+import printer from './pages/printer.js?v=1.0.84';
+import inventory from './pages/inventory.js?v=1.0.84';
+import kitchen from './pages/kitchen.js?v=1.0.84';
 
 const ROUTES = { login, tables, order, orders, bill, history, reports, admin, soldout, printer, inventory, kitchen };
 const NAV = {

@@ -1,9 +1,9 @@
 // ===== O02 / O03 – Gọi món + giỏ món / đơn của bàn =====
-import { store, tableById, billOfTable, menuById } from '../store.js?v=1.0.59';
+import { store, tableById, billOfTable, menuById } from '../store.js?v=1.0.84';
 import { icon, toast, modal, confirmBox, promptBox, pickBox, setTitle } from '../ui.js';
 import { esc, money, norm, fmtTime, minutesSince, dur } from '../utils.js';
-import { calc, rounds, kitchenText, kitchenPrintHTML, sumItems, itemCount } from '../bill.js?v=1.0.38';
-import { sendItems, requestPayment, reopenBill, moveTable, mergeBills, voidItem, increaseBillItem, setAvailable } from '../actions.js?v=1.0.59';
+import { calc, rounds, kitchenText, kitchenPrintHTML, sumItems, itemCount } from '../bill.js?v=1.0.84';
+import { sendItems, requestPayment, reopenBill, moveTable, mergeBills, voidItem, increaseBillItem, setAvailable } from '../actions.js?v=1.0.84';
 import { deliver } from '../zalo.js';
 
 let el, tableId, cart = [], cat = 'all', q = '', soldMode = false, sending = false, cartOpen = false;

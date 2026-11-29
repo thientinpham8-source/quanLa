@@ -1,9 +1,9 @@
 // ===== O01 / C01 – Sơ đồ bàn (+ bảng điều khiển thu ngân) =====
-import { store, billOfTable, tableById } from '../store.js?v=1.0.59';
+import { store, billOfTable, tableById } from '../store.js?v=1.0.84';
 import { icon, toast, pickBox, confirmBox, setTitle } from '../ui.js';
 import { esc, short, minutesSince, dur } from '../utils.js';
 import { calc } from '../bill.js';
-import { moveTable, mergeBills, serveReadyKitchenTickets } from '../actions.js?v=1.0.59';
+import { moveTable, mergeBills, serveReadyKitchenTickets } from '../actions.js?v=1.0.84';
 
 let el, area = localStorage.getItem('ql_area') || 'all', tick, selectedTableId = null, statusFilter = 'all';
 

@@ -1,6 +1,6 @@
 // ===== C05–C08 – Quản lý: thực đơn, bàn, nhân viên, cài đặt =====
-import { db } from '../db.js?v=1.0.59';
-import { store, billOfTable, DEFAULT_SETTINGS } from '../store.js?v=1.0.59';
+import { db } from '../db.js?v=1.0.84';
+import { store, billOfTable, DEFAULT_SETTINGS } from '../store.js?v=1.0.84';
 import { icon, toast, modal, confirmBox, promptBox, setTitle } from '../ui.js';
 import { esc, money, num, parseMoney, download, clone, norm } from '../utils.js';
 import { BANKS } from '../bill.js';

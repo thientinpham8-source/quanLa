@@ -1,9 +1,9 @@
 // ===== Danh sách đơn đang mở (Order: theo dõi · Thu ngân: hàng đợi thanh toán) =====
-import { store } from '../store.js?v=1.0.59';
+import { store } from '../store.js?v=1.0.84';
 import { icon, setTitle, toast, promptBox } from '../ui.js';
 import { esc, money, fmtTime, minutesSince, dur } from '../utils.js';
 import { calc, rounds, kitchenText } from '../bill.js';
-import { voidItem } from '../actions.js?v=1.0.59';
+import { voidItem } from '../actions.js?v=1.0.84';
 import { deliver } from '../zalo.js';
 
 let el, filter = 'all', expandedBillId = null;

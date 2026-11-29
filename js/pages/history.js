@@ -1,9 +1,9 @@
 // ===== C03 – Lịch sử bill =====
-import { db } from '../db.js?v=1.0.59';
-import { store } from '../store.js?v=1.0.59';
+import { db } from '../db.js?v=1.0.84';
+import { store } from '../store.js?v=1.0.84';
 import { icon, modal, confirmBox, toast, setTitle } from '../ui.js';
 import { esc, money, num, fmtTime, dayKey, addDays, norm } from '../utils.js';
-import { calc, groupItems, adjLabel, payLabel, billText, billPrintHTML, printHTML } from '../bill.js?v=1.0.40';
+import { calc, groupItems, adjLabel, payLabel, billText, billPrintHTML, printHTML } from '../bill.js?v=1.0.84';
 import { shareSheet } from '../zalo.js';
 
 let el, day = dayKey(), status = 'all', q = '', bills = [], deleting = false;

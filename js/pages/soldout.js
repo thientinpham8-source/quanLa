@@ -1,8 +1,8 @@
 // ===== Báo hết món (Order & Thu ngân) =====
-import { store } from '../store.js?v=1.0.59';
+import { store } from '../store.js?v=1.0.84';
 import { icon, setTitle, toast } from '../ui.js';
 import { esc, money, norm } from '../utils.js';
-import { setAvailable } from '../actions.js?v=1.0.59';
+import { setAvailable } from '../actions.js?v=1.0.84';
 
 let el, q = '';
 function render() {

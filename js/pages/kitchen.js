@@ -1,6 +1,6 @@
 // ===== K01 – Phiếu bếp =====
-import { store } from '../store.js?v=1.0.59';
-import { advanceKitchenTicket } from '../actions.js?v=1.0.59';
+import { store } from '../store.js?v=1.0.84';
+import { advanceKitchenTicket } from '../actions.js?v=1.0.84';
 import { esc, fmtTime } from '../utils.js';
 import { icon, setTitle, toast } from '../ui.js';
 

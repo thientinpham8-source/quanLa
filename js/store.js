@@ -1,5 +1,5 @@
 // ===== Trạng thái dùng chung + đồng bộ realtime =====
-import { db } from './db.js?v=1.0.59';
+import { db } from './db.js?v=1.0.84';
 import { dayKey, hashPin } from './utils.js';
 
 export const DEFAULT_SETTINGS = {

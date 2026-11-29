@@ -1,9 +1,9 @@
 // ===== Quản lý Tồn kho (Bia - Nước ngọt) – Thu ngân =====
-import { store } from '../store.js?v=1.0.59';
-import { db } from '../db.js?v=1.0.59';
+import { store } from '../store.js?v=1.0.84';
+import { db } from '../db.js?v=1.0.84';
 import { icon, setTitle, toast, modal, confirmBox } from '../ui.js';
 import { esc, num, money, norm, dayKey, download, fmtDT } from '../utils.js';
-import { isTrackedItem, defaultUnit, formatStockQty, importStock, adjustStock } from '../actions.js?v=1.0.59';
+import { isTrackedItem, defaultUnit, formatStockQty, importStock, adjustStock } from '../actions.js?v=1.0.84';
 
 let el;
 let filter = 'all_drinks'; // 'all_drinks' | 'beer' | 'soft_drink' | 'low_stock'

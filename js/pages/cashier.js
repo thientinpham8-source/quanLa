@@ -1,9 +1,9 @@
 // ===== C02 – Chi tiết bill & thanh toán (giảm giá, phụ thu, tiền mặt / QR chuyển khoản) =====
-import { store, emit } from '../store.js?v=1.0.59';
+import { store, emit } from '../store.js?v=1.0.84';
 import { icon, toast, modal, confirmBox, promptBox, pickBox, setTitle } from '../ui.js';
 import { esc, money, num, parseMoney, fmtTime, debounce } from '../utils.js';
-import { calc, rounds, adjLabel, vietQR, qrInfo, bankName, billText, billPrintHTML, printHTML, kitchenText, payLabel } from '../bill.js?v=1.0.40';
-import { voidItem, increaseBillItem, saveAdjust, completePayment, cancelBill, mergeBills, moveTable, reopenBill } from '../actions.js?v=1.0.59';
+import { calc, rounds, adjLabel, vietQR, qrInfo, bankName, billText, billPrintHTML, printHTML, kitchenText, payLabel } from '../bill.js?v=1.0.84';
+import { voidItem, increaseBillItem, saveAdjust, completePayment, cancelBill, mergeBills, moveTable, reopenBill } from '../actions.js?v=1.0.84';
 import { deliver, shareSheet, autoReady } from '../zalo.js';
 
 let el, billId, draft, done = false;

@@ -1,6 +1,6 @@
 // ===== Nghiệp vụ: mở bàn, gửi món, tính tiền, chuyển/gộp bàn, hủy món, thanh toán =====
-import { db, F } from './db.js?v=1.0.59';
-import { store, tableById, KITCHEN_TICKET_STATUSES } from './store.js?v=1.0.59';
+import { db, F } from './db.js?v=1.0.84';
+import { store, tableById, KITCHEN_TICKET_STATUSES } from './store.js?v=1.0.84';
 import { uid, dayKey } from './utils.js';
 import { calc } from './bill.js';
 

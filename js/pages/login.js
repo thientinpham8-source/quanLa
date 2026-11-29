@@ -1,7 +1,7 @@
 // ===== S01 – Đăng nhập: chọn vai trò -> mã PIN -> chọn tên =====
-import { db } from '../db.js?v=1.0.59';
-import { store, seedIfNeeded, startSync } from '../store.js?v=1.0.59';
-import { verifyPin, logout, ROLE_NAME } from '../auth.js?v=1.0.59';
+import { db } from '../db.js?v=1.0.84';
+import { store, seedIfNeeded, startSync } from '../store.js?v=1.0.84';
+import { verifyPin, logout, ROLE_NAME } from '../auth.js?v=1.0.84';
 import { icon, logo, toast } from '../ui.js';
 import { esc } from '../utils.js';
 

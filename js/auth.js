@@ -1,7 +1,7 @@
 // ===== Đăng nhập theo vai trò + mã PIN =====
-import { db } from './db.js?v=1.0.59';
-import { store, startSync, stopSync, clearSyncedData } from './store.js?v=1.0.59';
-import { resetWatch } from './notify.js?v=1.0.59';
+import { db } from './db.js?v=1.0.84';
+import { store, startSync, stopSync, clearSyncedData } from './store.js?v=1.0.84';
+import { resetWatch } from './notify.js?v=1.0.84';
 
 const KEY = 'ql_session';
 export const ROLE_NAME = { order: 'Order', cashier: 'Thu Ngân', kitchen: 'Bếp' };

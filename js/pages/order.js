@@ -114,12 +114,12 @@ function itemHTML(m, showCategory = false) {
   const qn = qtyOf(m.id);
   const sold = m.available === false;
   const categoryName = showCategory ? store.categories.find(c => c.id === m.categoryId)?.name || 'Khác' : '';
-  return `<div class="mitem ${sold ? 'is-sold' : ''} ${qn ? 'in-cart' : ''}" data-act="add" data-id="${m.id}" role="button" tabindex="0" aria-label="${soldMode ? `${esc(m.name)}: ${sold ? 'Hết' : 'Còn'}` : `Thêm ${esc(m.name)}`}" aria-disabled="${!soldMode && sold}">
+  return `<div class="mitem ${sold ? 'is-sold' : ''} ${qn ? 'in-cart' : ''}" data-act="add" data-id="${m.id}" role="group" aria-label="${esc(m.name)}">
     <div class="mi-main"><div class="mi-name">${esc(m.name)}</div>
       ${showCategory ? `<small class="mi-category">${esc(categoryName)}</small>` : ''}
       <div class="mi-price">${m.price > 0 ? money(m.price) : esc(m.priceLabel || 'Chưa có giá')} ${sold ? '<span class="tag-sold">HẾT</span>' : ''}</div>${m.priceNote ? `<small class="muted">${esc(m.priceNote)}</small>` : ''}</div>
     <div class="mi-ctrl">
-      ${soldMode ? `<span class="pill ${sold ? 'st-cancelled' : 'st-open'}">${sold ? 'Hết' : 'Còn'}</span>` : `${qn > 0 ? `<span class="q">${qn}</span>` : ''}<span class="add" aria-hidden="true">${icon('plus')}</span>`}
+      ${soldMode ? `<button type="button" class="pill ${sold ? 'st-cancelled' : 'st-open'}" data-act="add" data-id="${m.id}">${sold ? 'Hết' : 'Còn'}</button>` : `<span class="q ${qn ? '' : 'is-empty'}" aria-hidden="${qn ? 'false' : 'true'}">${qn || '&nbsp;'}</span><button type="button" class="add" data-act="add" data-id="${m.id}" aria-label="Thêm ${esc(m.name)}">${icon('plus')}</button><button type="button" class="sub ${qn ? '' : 'is-hidden'}" data-act="dec" data-id="${m.id}" aria-label="Bớt ${esc(m.name)}" ${qn ? '' : 'disabled'}>${icon('minus')}</button>`}
     </div></div>`;
 }
 
@@ -180,14 +180,14 @@ function renderCart() {
   // Thanh dưới (điện thoại)
   const bar = el.querySelector('#cartBar');
   if (b) {
-    bar.innerHTML = `<button class="cb-info" data-act="openCartSheet"><span class="cb-count accent-count">${totalCount}</span><span class="cb-text"><b>${money(totalAmount)}</b><small>Bill tạm tính · chạm để xem món</small></span></button>
+    bar.innerHTML = `<button class="cb-info" data-act="openCartSheet"><span class="cb-items"><span class="cb-count accent-count">${totalCount}</span><span>món</span></span><span class="cb-text"><small>Tạm tính</small><b>${money(totalAmount)}</b></span></button>
       <button class="btn btn-ghost cart-action-icon" data-act="move" aria-label="Chuyển bàn" title="Chuyển bàn">${icon('move')}</button><button class="btn btn-ghost cart-action-icon" data-act="merge" aria-label="Ghép bàn" title="Ghép bàn">${icon('merge')}</button>
       <div class="cart-primary-actions">
         <button class="btn btn-primary" data-act="send" ${cart.length && !sending ? '' : 'disabled'}>${icon('send')} Gửi bếp</button>
         ${b.status === 'waiting' ? `<button class="btn" data-act="reopen">Khách gọi thêm</button>` : `<button class="btn btn-accent" data-act="pay" ${b.items?.length ? '' : 'disabled'}>${icon('receipt')} Tính tiền</button>`}
       </div>`;
   } else if (cart.length) {
-    bar.innerHTML = `<button class="cb-info" data-act="opencart"><span class="cb-count">${totalCount}</span><span class="cb-text"><b>${money(totalAmount)}</b><small>Bill tạm tính · chạm để xem món</small></span></button>
+    bar.innerHTML = `<button class="cb-info" data-act="opencart"><span class="cb-items"><span class="cb-count">${totalCount}</span><span>món</span></span><span class="cb-text"><small>Tạm tính</small><b>${money(totalAmount)}</b></span></button>
       <button class="btn btn-primary" data-act="send" ${sending ? 'disabled' : ''}>${icon('send')} Gửi bếp</button>`;
   } else bar.innerHTML = `<span class="cb-info"><span class="cb-text"><b>Bàn trống</b><small>Chọn món để mở bàn</small></span></span>`;
 }
@@ -419,18 +419,10 @@ export default {
       }
     };
     const onInput = e => { if (e.target.id === 'q') { q = e.target.value; renderCats(); renderMenu(); } };
-    const onKeydown = e => {
-      if (e.key !== 'Enter' && e.key !== ' ') return;
-      const item = e.target.closest('.mitem');
-      if (!item || !el.contains(item)) return;
-      e.preventDefault();
-      item.click();
-    };
     el.addEventListener('click', onClick);
     el.addEventListener('input', onInput);
-    el.addEventListener('keydown', onKeydown);
     const tick = setInterval(renderHead, 30000);
-    return () => { el.removeEventListener('click', onClick); el.removeEventListener('input', onInput); el.removeEventListener('keydown', onKeydown); clearInterval(tick); };
+    return () => { el.removeEventListener('click', onClick); el.removeEventListener('input', onInput); clearInterval(tick); };
   },
   update(keys) {
     if (!el.querySelector('#op')) return;

@@ -43,8 +43,12 @@
   .pay-grid > .pay-details { grid-row: 2; }
   .order-page.menu-closed .menu-pane { display: none; }
   .order-page.menu-open .cart-pane,
-  .order-page.menu-open .cart-bar,
   .order-page.menu-open .sheet-backdrop { display: none; }
+  .order-page.menu-open .cart-bar { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .order-page.menu-open .cart-bar .cart-action-icon,
+  .order-page.menu-open .cart-bar .cart-primary-actions,
+  .order-page.menu-open .cart-bar > .btn:not(.cart-action-icon) { display: none; }
+  .order-page.menu-open .cart-bar .cb-info { grid-column: 1; }
 }
 @media (min-width: 900px) {
   .shell.focus { height: 100dvh; }
@@ -152,6 +156,7 @@
   .cart-bar .cb-info { grid-column: 1; }
   .cart-bar .cart-action-icon { grid-row: 1; }
   .cart-primary-actions { grid-column: 1 / -1; grid-row: 2; width: 100%; }
+  .order-page.menu-open .cart-bar { grid-template-columns: minmax(0, 1fr); }
   .menu-list { padding-bottom: calc(9rem + var(--safe-b)); }
   .adjust-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
   .pay-page .btn-row .btn { flex-basis: 100%; }
@@ -172,7 +177,7 @@
   .pay-items .bill-qty button,
   .cp-body .bill-qty button { width: 24px; height: 24px; }
   .qty span { min-width: 14px; }
-  .mitem .add, .mitem .sub, .menu-page-nav .icon-btn { width: var(--control-h); height: var(--control-h); }
+  .menu-page-nav .icon-btn { width: var(--control-h); height: var(--control-h); }
   .switch { height: var(--control-h); }
   .switch span { top: var(--space-2); bottom: var(--space-2); }
   .excel-table .inv-stock-add, .excel-table .inv-stock-remove { width: var(--control-h); height: var(--control-h); }
@@ -379,8 +384,8 @@
   }
   .mitem .sub,
   .mitem .add {
-    width: var(--control-h);
-    height: var(--control-h);
+    width: 28px;
+    height: 28px;
   }
   .cart-bar {
     left: 8px;

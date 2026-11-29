@@ -86,17 +86,15 @@ function renderAdjust() {
   el.querySelector('#adjust').innerHTML = `
     <div class="adjust-grid">
       <div class="adjust-box">
-        <div class="row-between">
-          <span class="adjust-title">${icon('tag')} Giảm giá</span>
-          <label class="adjust-toggle"><input type="checkbox" data-adjust="discount" ${draft.discountEnabled ? 'checked' : ''}> Bật</label>
-        </div>
+        <button type="button" class="adjust-action ${draft.discountEnabled ? 'active' : ''}" data-adjust-toggle="discount" aria-pressed="${draft.discountEnabled}">
+          ${icon('tag')}<span>Giảm giá</span>${draft.discountEnabled ? icon('check') : ''}
+        </button>
         <input class="input adjust-percent" id="discVal" type="number" min="0" max="100" step="any" inputmode="decimal" placeholder="%" value="${d?.value || ''}" ${draft.discountEnabled ? '' : 'disabled'}>
       </div>
       <div class="adjust-box">
-        <div class="row-between">
-          <span class="adjust-title">${icon('plus')} Phụ thu</span>
-          <label class="adjust-toggle"><input type="checkbox" data-adjust="surcharge" ${draft.surchargeEnabled ? 'checked' : ''}> Bật</label>
-        </div>
+        <button type="button" class="adjust-action ${draft.surchargeEnabled ? 'active' : ''}" data-adjust-toggle="surcharge" aria-pressed="${draft.surchargeEnabled}">
+          ${icon('plus')}<span>Phụ thu</span>${draft.surchargeEnabled ? icon('check') : ''}
+        </button>
         <input class="input adjust-percent" id="surVal" type="number" min="0" max="100" step="any" inputmode="decimal" placeholder="%" value="${sc?.value || ''}" ${draft.surchargeEnabled ? '' : 'disabled'}>
       </div>
     </div>`;
@@ -303,6 +301,19 @@ export default {
     store.unseen.delete(billId); emit('unseen');
 
     const onClick = async e => {
+      const adjust = e.target.closest('[data-adjust-toggle]');
+      if (adjust) {
+        const type = adjust.dataset.adjustToggle;
+        if (type === 'discount') {
+          draft.discountEnabled = !draft.discountEnabled;
+          draft.discount = draft.discountEnabled ? { ...(draft.discount || {}), label: 'Giảm giá', type: 'percent', value: draft.discount?.value || 0 } : null;
+        } else {
+          draft.surchargeEnabled = !draft.surchargeEnabled;
+          draft.surcharge = draft.surchargeEnabled ? { ...(draft.surcharge || {}), label: 'Phụ thu', type: 'percent', value: draft.surcharge?.value || 0 } : null;
+        }
+        renderAdjust(); renderSum(); persist();
+        return;
+      }
       const t = e.target.closest('[data-act],[data-m]');
       if (!t || !bill()) return;
       const ds = t.dataset;

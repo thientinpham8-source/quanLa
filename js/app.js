@@ -11,13 +11,13 @@ import login from './pages/login.js?v=1.0.59';
 import tables from './pages/tables.js?v=1.0.78';
 import order from './pages/order.js?v=1.0.74';
 import orders from './pages/orders.js?v=1.0.74';
-import bill from './pages/cashier.js?v=1.0.76';
+import bill from './pages/cashier.js?v=1.0.82';
 import history from './pages/history.js?v=1.0.59';
 import reports from './pages/reports.js?v=1.0.74';
 import admin from './pages/admin.js?v=1.0.77';
 import soldout from './pages/soldout.js?v=1.0.59';
 import printer from './pages/printer.js?v=1.0.59';
-import inventory from './pages/inventory.js?v=1.0.74';
+import inventory from './pages/inventory.js?v=1.0.82';
 import kitchen from './pages/kitchen.js?v=1.0.65';
 
 const ROUTES = { login, tables, order, orders, bill, history, reports, admin, soldout, printer, inventory, kitchen };

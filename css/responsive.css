@@ -145,7 +145,7 @@
   .cart-bar .cb-info { flex-basis: calc(100% - 4rem); }
   .cart-bar > .btn:not(.cart-action-icon) { flex: 1; }
   .menu-list { padding-bottom: calc(9rem + var(--safe-b)); }
-  .adjust-grid { grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
+  .adjust-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
   .pay-page .btn-row .btn { flex-basis: 100%; }
   .hist-item { flex-wrap: wrap; }
   .hist-item > .grow { flex-basis: calc(100% - 4rem); }
@@ -175,6 +175,35 @@
 @media (max-width: 599px) {
   :root {
     --gutter: 12px;
+  }
+  .excel-toolbar {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .excel-tabs {
+    width: 100%;
+    max-width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-1);
+    overflow: visible;
+    padding-bottom: 0;
+  }
+  .excel-tab {
+    width: 100%;
+    min-width: 0;
+    min-height: 42px;
+    justify-content: center;
+    padding: var(--space-1) var(--space-2);
+    font-size: clamp(10px, 2.8vw, 12px);
+    line-height: 1.25;
+    text-align: center;
+    white-space: normal;
+  }
+  .excel-tab svg.i {
+    width: 14px;
+    height: 14px;
   }
   .admin-tabs {
     display: grid;
@@ -355,6 +384,25 @@
   }
   .excel-scroll {
     border-radius: 0 0 var(--radius) var(--radius);
+  }
+  .excel-table {
+    table-layout: fixed;
+  }
+  .excel-table .col-name {
+    width: 52%;
+    min-width: 0;
+  }
+  .excel-table .col-stt {
+    width: 10%;
+    min-width: 32px;
+  }
+  .excel-table .col-stock {
+    width: 42%;
+    min-width: 0;
+  }
+  .excel-table th,
+  .excel-table td {
+    padding-inline: var(--space-2);
   }
 }
 

@@ -120,7 +120,7 @@ function render() {
   // Render bảng Excel
   const tbody = el.querySelector('#invTableBody');
   if (!list.length) {
-    tbody.innerHTML = `<tr><td colspan="5" class="excel-empty">Không tìm thấy mặt hàng nào phù hợp với bộ lọc</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="3" class="excel-empty">Không tìm thấy mặt hàng nào phù hợp với bộ lọc</td></tr>`;
     return;
   }
 
@@ -129,15 +129,11 @@ function render() {
     const unit = m.unit || defaultUnit(m.name);
     const packSize = Number(m.packSize) || 24;
     const formatted = formatStockQty(stock, packSize, unit);
-    const type = getItemType(m);
 
-    let statusBadge = '<span class="excel-badge badge-ok">Còn hàng</span>';
     let rowClass = '';
     if (stock <= 0) {
-      statusBadge = stock < 0 ? '<span class="excel-badge badge-danger">Âm kho</span>' : '<span class="excel-badge badge-danger">Hết hàng</span>';
       rowClass = 'row-danger';
     } else if (stock <= 10) {
-      statusBadge = '<span class="excel-badge badge-warn">Sắp hết</span>';
       rowClass = 'row-warn';
     }
 
@@ -147,13 +143,11 @@ function render() {
         <b>${esc(m.name)}</b>
         <div class="excel-sub">${m.price ? money(m.price) : esc(m.priceLabel || 'Chưa định giá')}</div>
       </td>
-      <td class="col-type"><span class="type-tag ${type === 'Bia' ? 'tag-beer' : 'tag-drink'}">${type}</span></td>
       <td class="col-stock">
         <div class="stock-main ${formatted.isOut ? 'text-danger' : formatted.isLow ? 'text-warn' : 'text-ok'}">
           <b>${formatted.main}</b><span class="inv-stock-controls"><button type="button" class="inv-stock-add" data-act="importOne" data-id="${m.id}" aria-label="Nhập thêm ${esc(m.name)}" title="Nhập thêm số lượng">${icon('plus')}</button><button type="button" class="inv-stock-remove" data-act="decrementOne" data-id="${m.id}" aria-label="Giảm một ${esc(unit)} ${esc(m.name)}" title="Giảm 1">${icon('minus')}</button></span>
         </div>
       </td>
-      <td class="col-status">${statusBadge}</td>
     </tr>`;
   }).join('');
 }
@@ -512,7 +506,6 @@ export default {
             <button class="excel-tab ${filter === 'all_drinks' ? 'active' : ''}" data-f="all_drinks">Tất cả đồ uống</button>
             <button class="excel-tab ${filter === 'beer' ? 'active' : ''}" data-f="beer">Bia</button>
             <button class="excel-tab ${filter === 'soft_drink' ? 'active' : ''}" data-f="soft_drink">Nước ngọt & Suối</button>
-            <button class="excel-tab ${filter === 'low_stock' ? 'active' : ''}" data-f="low_stock">${icon('alert')} Cảnh báo hết (≤10)</button>
           </div>
           <div class="excel-search">
             ${icon('search')}
@@ -529,9 +522,7 @@ export default {
                 <tr class="excel-col-headers">
                   <th class="col-stt">STT</th>
                   <th class="col-name">Tên mặt hàng</th>
-                  <th class="col-type">Phân loại</th>
                   <th class="col-stock">Số lượng tồn</th>
-                  <th class="col-status">Trạng thái</th>
                 </tr>
               </thead>
               <tbody id="invTableBody"></tbody>

@@ -306,8 +306,8 @@
 .sline.void .sq { color: var(--muted); }
 .cp-body .sline { align-items: center; gap: var(--space-1); }
 .cp-body .bill-qty { flex: 0 0 auto; }
-.cp-body .bill-qty button { width: 26px; height: 28px; border-radius: var(--radius-sm); }
-.cp-body .bill-qty span { min-width: 18px; text-align: center; }
+.cp-body .bill-qty button { width: 24px; height: 24px; border-radius: var(--radius-sm); }
+.cp-body .bill-qty span { min-width: 14px; text-align: center; }
 .round { padding: var(--space-3) 0; border-bottom: 1px solid var(--line); margin-bottom: var(--space-2); }
 .round:last-child { border-bottom: 0; }
 .round-h { display: flex; justify-content: space-between; gap: var(--space-2); font-size: var(--font-xs); font-weight: 600; color: var(--muted); margin-bottom: var(--space-2); line-height: var(--line-xs); }

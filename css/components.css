@@ -117,8 +117,8 @@ textarea.input { min-height: 80px; resize: vertical; }
 .pay-page .seg button { flex-direction: column; white-space: normal; min-height: 3.5rem; padding: var(--space-2) var(--space-1); }
 
 /* Bộ đếm số lượng */
-.qty { display: inline-flex; align-items: center; gap: var(--space-1); background: var(--surface-2); border-radius: var(--radius); padding: var(--space-1); border: 1px solid var(--line); }
-.qty button { width: 34px; height: 34px; border-radius: var(--radius-sm); display: grid; place-items: center; }
+.qty { display: inline-flex; align-items: center; gap: 2px; background: var(--surface-2); border-radius: var(--radius-sm); padding: 2px; border: 1px solid var(--line); }
+.qty button { width: 24px; height: 24px; border-radius: var(--radius-sm); display: grid; place-items: center; }
 .qty button:hover { background: var(--surface); }
 .qty span { min-width: 26px; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; }
 

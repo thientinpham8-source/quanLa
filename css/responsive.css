@@ -167,8 +167,11 @@
   .btn-sm, .chip, .chip-sm, .icon-btn.sm, .tcard .tc-act, .category-shortcut, .excel-tab, .seg button, .adjust-toggle, .pay-page .adjust-percent, .cl-note { min-height: var(--control-h); }
   .tcard .kitchen-ready-check { width: var(--control-h); height: var(--control-h); }
   .tcard:has(.kitchen-ready-check) .tc-top { padding-right: var(--space-8); min-height: var(--control-h); }
-  .icon-btn.sm, .qty button, .bill-qty button, .pay-items .bill-qty button, .cp-body .bill-qty button { width: var(--control-h); height: var(--control-h); }
-  .qty span { min-width: var(--space-6); }
+  .icon-btn.sm { width: var(--control-h); height: var(--control-h); }
+  .qty button,
+  .pay-items .bill-qty button,
+  .cp-body .bill-qty button { width: 24px; height: 24px; }
+  .qty span { min-width: 14px; }
   .mitem .add, .mitem .sub, .menu-page-nav .icon-btn { width: var(--control-h); height: var(--control-h); }
   .switch { height: var(--control-h); }
   .switch span { top: var(--space-2); bottom: var(--space-2); }

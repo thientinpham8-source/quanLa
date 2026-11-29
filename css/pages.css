@@ -411,6 +411,9 @@
 .change-box.neg b { color: var(--danger); }
 .qr-box { display: flex; flex-direction: column; align-items: center; gap: var(--space-2); padding: var(--space-3); border-radius: var(--radius); background: #fff; border: 1px solid var(--line); color: #111; text-align: center; }
 .qr-box img { width: min(100%, 12.5rem); aspect-ratio: 1; object-fit: contain; border-radius: var(--radius-sm); }
+.qr-upload-button { width: fit-content; position: relative; overflow: hidden; }
+.qr-upload-preview { display: grid; justify-items: start; gap: var(--space-2); }
+.qr-upload-preview img { width: min(100%, 14rem); aspect-ratio: 1; object-fit: contain; padding: var(--space-2); border: 1px solid var(--line); border-radius: var(--radius); background: #fff; }
 .adj-line { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
 
 /* Bá»‘ cá»¥c desktop cÃ¢n Ä‘á»‘i, khÃ´ng bá»‹ lá»‡ch hoáº·c quÃ¡ rá»™ng */
@@ -579,4 +582,204 @@
 .tag-drink { background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; }
 
 .excel-empty { text-align: center; padding: var(--space-8) var(--space-4); color: var(--muted); font-size: var(--font-sm); line-height: var(--line-sm);}
+
+/* ==== Quán Lá screen refresh ==== */
+.login {
+  background: #edf3eb;
+}
+.login-card {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: 0 16px 44px rgba(28, 42, 33, .08);
+}
+.login-logo {
+  margin-bottom: var(--space-6);
+}
+.login-logo h1 {
+  color: var(--text);
+  font-size: 1.65rem;
+  letter-spacing: 1.5px;
+}
+.login-logo p,
+.login-logo > div,
+.login-logo small {
+  color: var(--muted);
+}
+.role-grid {
+  gap: var(--space-3);
+}
+.role-card {
+  min-height: 148px;
+  border-radius: var(--radius-lg);
+  border-color: var(--line);
+  background: var(--surface);
+  box-shadow: none;
+}
+.role-card:hover {
+  border-color: var(--brand-100);
+  background: var(--brand-50);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(28, 42, 33, .06);
+}
+.role-card:active {
+  transform: translateY(0) scale(.985);
+}
+.role-card .ri {
+  border-radius: var(--radius);
+  background: var(--brand-600);
+  color: #fff;
+}
+.role-card.cashier .ri {
+  background: var(--accent-600);
+  color: #fff;
+}
+.role-card.kitchen .ri {
+  background: var(--text);
+  color: #fff;
+}
+
+.table-toolbar,
+.menu-page-nav,
+.admin-menu-card,
+.settings-savebar,
+.report-filters,
+.inv-metric,
+.excel-wrap,
+.kitchen-tab-panel {
+  border-radius: var(--radius-lg);
+}
+.table-toolbar {
+  background: var(--surface);
+  box-shadow: 0 2px 10px rgba(28, 42, 33, .035);
+}
+.stat,
+.kitchen-tab,
+.menu-page-nav,
+.excel-toolbar {
+  border-radius: var(--radius);
+}
+.stat.active,
+.kitchen-tab[aria-pressed="true"] {
+  border-color: var(--brand-600);
+  background: var(--brand-600);
+  color: #fff;
+}
+.stat.active .stat-count {
+  background: rgba(255,255,255,.18);
+  color: #fff;
+}
+.tgrid {
+  gap: var(--space-3);
+}
+.tcard {
+  min-block-size: 10.5rem;
+  border-radius: var(--radius-lg);
+  border-width: 1px;
+  box-shadow: none;
+}
+.tcard:hover {
+  transform: translateY(-2px);
+  border-color: var(--brand-100);
+  box-shadow: 0 8px 18px rgba(28, 42, 33, .055);
+}
+.tcard.st-serving {
+  border-color: var(--brand-100);
+  border-inline-start: 4px solid var(--brand-600);
+}
+.tcard.st-waiting {
+  border-color: #efd7ad;
+  border-inline-start: 4px solid var(--accent-600);
+  background: #fffaf0;
+}
+.tc-mid {
+  font-size: clamp(1.5rem, 2vw, 1.75rem);
+}
+.kitchen-tab-panel {
+  background: #edf1e9;
+  border: 1px solid var(--line);
+}
+.kitchen-ticket {
+  border-radius: var(--radius);
+  border-inline-start-width: 4px;
+}
+.kitchen-ticket.is-ready {
+  border-inline-start-color: var(--brand-600);
+}
+
+.pane-head,
+.menu-tools {
+  background: var(--bg);
+}
+.menu-page-nav {
+  border: 1px solid var(--line);
+  box-shadow: 0 2px 8px rgba(28, 42, 33, .04);
+}
+.menu-list {
+  gap: var(--space-3);
+}
+.mitem {
+  min-height: 76px;
+  border-radius: var(--radius);
+  box-shadow: 0 1px 5px rgba(28, 42, 33, .025);
+}
+.mitem:hover,
+.mitem:active {
+  background: var(--brand-50);
+  border-color: var(--brand-100);
+  transform: translateY(-1px);
+}
+.mitem.in-cart {
+  border-color: var(--brand-100);
+  background: var(--brand-50);
+}
+.cart-bar {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 10px 30px rgba(28, 42, 33, .16);
+}
+.cart-pane {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  box-shadow: 0 -12px 36px rgba(28, 42, 33, .16);
+}
+.cp-head {
+  border-bottom-color: var(--line);
+}
+.cline,
+.sline {
+  border-color: var(--line);
+}
+
+.pay-page .card,
+.admin-menu-card,
+.hist-item,
+.excel-wrap,
+.inv-metric,
+.report-filters {
+  box-shadow: 0 2px 10px rgba(28, 42, 33, .035);
+}
+.pay-page .card,
+.admin-menu-card,
+.inv-metric,
+.excel-wrap,
+.report-filters {
+  border-radius: var(--radius-lg);
+}
+.total-box,
+.change-box {
+  border: 1px solid var(--brand-100);
+  border-radius: var(--radius);
+}
+.excel-table tbody tr:nth-child(even) {
+  background: #fafbf8;
+}
+.excel-table th,
+.excel-table td {
+  border-bottom-color: var(--line);
+}
+.excel-table thead th {
+  background: var(--surface-2);
+  color: var(--muted);
+}
 .logs-table th, .logs-table td { border-color: var(--line); }

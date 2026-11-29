@@ -3,13 +3,47 @@ import { db } from '../db.js?v=1.0.59';
 import { store, billOfTable, DEFAULT_SETTINGS } from '../store.js?v=1.0.59';
 import { icon, toast, modal, confirmBox, promptBox, setTitle } from '../ui.js';
 import { esc, money, num, parseMoney, download, clone, norm } from '../utils.js';
-import { BANKS, vietQR } from '../bill.js';
+import { BANKS } from '../bill.js';
 import { sendAuto } from '../zalo.js';
 
 let el, tab = 'menu', menuPage = 0, menuQuery = '', settingsSubtab = 'shop';
 const TABS = [['menu', 'Thực đơn', 'utensils'], ['tables', 'Bàn & khu vực', 'grid'], ['settings', 'Cài đặt', 'settings']];
 const nextOrder = list => Math.max(0, ...list.map(x => x.order || 0)) + 1;
 const categoryHue = index => `hsl(${(210 + index * 7) % 360} 42% 42%)`;
+const QR_IMAGE_MAX_SIZE = 750_000;
+
+async function prepareQRImage(file) {
+  if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) {
+    throw new Error('Chỉ hỗ trợ ảnh PNG, JPG hoặc WebP');
+  }
+  if (file.size > 10 * 1024 * 1024) throw new Error('Ảnh QR phải nhỏ hơn 10 MB');
+
+  const objectUrl = URL.createObjectURL(file);
+  try {
+    const image = new Image();
+    image.src = objectUrl;
+    try { await image.decode(); }
+    catch { throw new Error('Không đọc được ảnh. Hãy chọn file PNG, JPG hoặc WebP hợp lệ.'); }
+    if (!image.naturalWidth || !image.naturalHeight) throw new Error('Không đọc được ảnh QR');
+
+    for (const maxDimension of [768, 640, 512]) {
+      const scale = Math.min(1, maxDimension / Math.max(image.naturalWidth, image.naturalHeight));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+      canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+      const context = canvas.getContext('2d');
+      if (!context) throw new Error('Trình duyệt không thể xử lý ảnh QR');
+      context.fillStyle = '#fff';
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      context.drawImage(image, 0, 0, canvas.width, canvas.height);
+      const dataUrl = canvas.toDataURL('image/png');
+      if (dataUrl.length <= QR_IMAGE_MAX_SIZE) return dataUrl;
+    }
+    throw new Error('Ảnh QR sau khi tối ưu vẫn quá lớn để lưu. Hãy chọn ảnh gọn hơn.');
+  } finally {
+    URL.revokeObjectURL(objectUrl);
+  }
+}
 
 /* ================= THỰC ĐƠN ================= */
 function menuPageData() {
@@ -136,11 +170,15 @@ function settingsHTML() {
       <label class="field"><span>Chủ quán</span><input class="input" data-k="ownerName" value="${esc(s.ownerName || (s.phone || '').split(/\s+-\s+/)[1] || '')}"></label>
     </div>
 
-    <div class="card card-pad stack" data-settings-panel="shop" ${settingsSubtab === 'shop' ? '' : 'hidden'}><h3>${icon('qr')} Chuyển khoản (VietQR)</h3>
+    <div class="card card-pad stack" data-settings-panel="shop" ${settingsSubtab === 'shop' ? '' : 'hidden'}><h3>${icon('qr')} Chuyển khoản</h3>
       <label class="field"><span>Ngân hàng</span><select class="input" data-k="bank.bin"><option value="">— Chọn ngân hàng —</option>${BANKS.map(([bin, n]) => `<option value="${bin}" ${bin === b.bin ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
       <label class="field"><span>Số tài khoản</span><input class="input" data-k="bank.accountNo" value="${esc(b.accountNo)}" inputmode="numeric"></label>
       <label class="field"><span>Tên chủ tài khoản (KHÔNG DẤU)</span><input class="input uppercase" data-k="bank.accountName" value="${esc(b.accountName)}" placeholder="NGUYEN VAN A"></label>
-      <button class="btn btn-soft" data-a="qrTest">${icon('qr')} Xem thử mã QR 10.000đ</button>
+      <label class="btn btn-soft qr-upload-button">${icon('upload')} ${b.qrImage ? 'Thay mã QR' : 'Tải lên mã QR'}
+        <input type="file" data-a="qrUpload" accept="image/png,image/jpeg,image/webp" hidden>
+      </label>
+      ${b.qrImage ? `<div class="qr-upload-preview"><img src="${esc(b.qrImage)}" alt="Mã QR chuyển khoản đã tải lên"><span class="small muted">Mã QR này sẽ hiển thị khi thanh toán. Số tiền hóa đơn vẫn được hiển thị riêng.</span></div>
+        <button class="btn btn-sm btn-danger-soft" data-a="qrRemove">${icon('trash')} Gỡ mã QR</button>` : '<div class="small muted">Tải ảnh QR lên để hiển thị khi thanh toán chuyển khoản. Nếu chưa tải ảnh, hệ thống tạo VietQR theo thông tin ngân hàng ở trên.</div>'}
     </div>
 
     <div class="card card-pad stack" data-settings-panel="discounts" ${settingsSubtab === 'discounts' ? '' : 'hidden'}><h3>${icon('tag')} Giảm giá & Phụ thu</h3>
@@ -242,11 +280,7 @@ async function onAction(a, t) {
     /* cài đặt */
     case 'spAdd': sdraft.surchargePresets.push({ label: 'Phụ thu', type: 'percent', value: 10 }); return render();
     case 'spDel': sdraft.surchargePresets.splice(+t.dataset.i, 1); return render();
-    case 'qrTest': {
-      const url = vietQR(10000, 'Test Quan La');
-      if (!url) return toast('Chọn ngân hàng và nhập số tài khoản, rồi bấm Lưu', 'warn');
-      return modal({ title: 'Mã QR thử', body: `<div class="qr-box"><img src="${url}" alt="QR"><div class="small">Quét bằng app ngân hàng để kiểm tra tên tài khoản (không cần chuyển)</div></div>` });
-    }
+    case 'qrRemove': sdraft.bank.qrImage = ''; return render();
     case 'zaloTest': {
       const z = sdraft.zalo;
       if (!z.workerUrl || !z.appKey || !z.kitchenChatId) return toast('Nhập đủ Worker, App Key và ID nhóm', 'warn');
@@ -316,6 +350,19 @@ export default {
     };
     const onChange = async e => {
       const t = e.target;
+      if (t.dataset.a === 'qrUpload') {
+        const file = t.files?.[0];
+        if (!file) return;
+        try {
+          sdraft.bank.qrImage = await prepareQRImage(file);
+          render();
+          toast('Đã tải mã QR lên. Nhấn “Lưu cài đặt” để lưu thay đổi.');
+        } catch (error) {
+          toast(error.message || 'Không thể đọc ảnh QR', 'err', 5000);
+          t.value = '';
+        }
+        return;
+      }
       if (t.dataset.a === 'avail') { await db.update('menu', t.dataset.id, { available: t.checked }); return; }
       if (t.dataset.a === 'import') {
         const f = t.files[0]; if (!f) return;

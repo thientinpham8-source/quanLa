@@ -50,3 +50,64 @@ body.offline .net-badge { display: inline-flex; }
   .user-chip:hover { background: var(--brand-50); }
   .mobile-menu a:hover { background: var(--surface-2); }
 }
+
+/* ==== Quán Lá app shell ==== */
+.topbar {
+  min-height: calc(var(--header-h) + var(--safe-t));
+  border-bottom-color: var(--line);
+  box-shadow: 0 1px 8px rgba(28, 42, 33, .025);
+}
+.brand svg {
+  filter: saturate(.9);
+}
+.topbar-title {
+  font-weight: 700;
+  letter-spacing: -.1px;
+}
+.bottomnav {
+  border-top: 1px solid var(--line);
+  box-shadow: 0 -4px 16px rgba(28, 42, 33, .055);
+}
+.bottomnav svg.i {
+  padding: 5px 12px;
+  border-radius: var(--radius);
+}
+.bottomnav .active svg.i {
+  background: var(--brand-600);
+  color: #fff;
+}
+.bottomnav .active {
+  color: var(--brand-700);
+}
+.sidenav {
+  background: #fbfcf8;
+}
+.sidenav .brand {
+  border-bottom: 1px solid var(--line);
+  margin-inline: 0;
+  padding-inline: var(--space-3);
+}
+.side-clock {
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+}
+.main {
+  background: var(--bg);
+}
+
+@media (min-width: 1024px) {
+  .sidenav {
+    background: #fbfcf8;
+  }
+  .sidenav nav a {
+    min-height: 44px;
+    border-radius: var(--radius);
+  }
+  .sidenav nav a.active {
+    background: var(--brand-600);
+    color: #fff;
+  }
+  .topbar {
+    box-shadow: none;
+  }
+}

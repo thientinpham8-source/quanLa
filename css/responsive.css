@@ -93,6 +93,7 @@
 @container workspace (min-width: 45rem) {
   .kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .settings-grid, .settings-grid.settings-columns { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .settings-grid.settings-columns[data-section="shop"] { align-items: stretch; grid-auto-rows: 1fr; }
   .report-secondary { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .report-charts { grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); }
   .table-toolbar { align-items: center; }
@@ -168,4 +169,127 @@
 @media (hover: hover) {
   .sidenav nav a:hover { background: var(--surface-2); color: var(--text); }
   .sidenav nav a.active:hover { background: var(--brand-100); color: var(--brand-700); }
+}
+
+/* ==== Quán Lá responsive polish ==== */
+@media (max-width: 599px) {
+  :root {
+    --gutter: 12px;
+  }
+  .login {
+    padding-inline: 16px;
+  }
+  .login-card {
+    max-width: 390px;
+    padding: 20px 16px;
+  }
+  .role-grid {
+    gap: 10px;
+  }
+  .role-card {
+    min-height: 132px;
+  }
+  .table-toolbar {
+    align-items: stretch;
+  }
+  .table-toolbar > .stats,
+  .table-toolbar > .table-areas {
+    width: 100%;
+  }
+  .table-toolbar .table-areas {
+    display: flex;
+    flex-wrap: wrap;
+    overflow: visible;
+  }
+  .table-toolbar .table-areas .chip {
+    flex: 1 1 5.5rem;
+    min-width: 0;
+    justify-content: center;
+    text-align: center;
+    white-space: normal;
+  }
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .stat {
+    justify-content: center;
+    min-width: 0;
+    padding-inline: 6px;
+  }
+  .tgrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .tcard {
+    min-block-size: 164px;
+  }
+  .kitchen-tabs {
+    gap: 6px;
+  }
+  .kitchen-tab {
+    min-height: 52px;
+  }
+  .kitchen-ticket {
+    min-width: 0;
+  }
+  .menu-tools {
+    top: 54px;
+  }
+  .menu-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .mitem {
+    min-height: 104px;
+  }
+  .mitem .mi-ctrl {
+    flex-direction: column;
+  }
+  .mitem .sub,
+  .mitem .add {
+    width: var(--control-h);
+    height: var(--control-h);
+  }
+  .cart-bar {
+    left: 8px;
+    right: 8px;
+  }
+  .pay-grid {
+    padding-inline: 12px;
+  }
+  .settings-grid.settings-columns,
+  .inv-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .excel-scroll {
+    border-radius: 0 0 var(--radius) var(--radius);
+  }
+}
+
+@media (max-width: 360px) {
+  .tgrid,
+  .kitchen-tab-panel.has-multiple,
+  .menu-list,
+  .settings-grid.settings-columns,
+  .inv-metrics {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .role-card {
+    min-height: 124px;
+  }
+}
+
+@media (min-width: 768px) {
+  .login-card {
+    max-width: 520px;
+  }
+  .role-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .role-card.kitchen {
+    grid-column: auto;
+    width: auto;
+  }
+  .tgrid {
+    grid-template-columns: repeat(auto-fill, minmax(11.5rem, 1fr));
+  }
 }

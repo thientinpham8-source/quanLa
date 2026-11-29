@@ -8,7 +8,7 @@ export const DEFAULT_SETTINGS = {
   address: '61k/Xã Hòa Phú,H.Long Hồ,Vĩnh Long',
   phone: '0983.759.580',
   ownerName: 'Hương',
-  bank: { bin: '', accountNo: '', accountName: '' },
+  bank: { bin: '', accountNo: '', accountName: '', qrImage: '' },
   discountPresets: [5, 10, 15, 20],
   surchargePresets: [
     { label: 'Phụ thu lễ', type: 'percent', value: 10 },

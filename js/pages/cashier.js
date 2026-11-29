@@ -150,11 +150,11 @@ function updateDynamic() {
   if (qr) {
     const amt = m === 'mixed' ? Math.max(0, c.total - draft.cashPart) : c.total;
     const b = bill(), bk = store.settings.bank;
-    const url = vietQR(amt, qrInfo(b));
-    qr.innerHTML = url ? `<img src="${url}" alt="Mã QR chuyển khoản" loading="lazy">
+    const url = bk.qrImage || vietQR(amt, qrInfo(b));
+    qr.innerHTML = url ? `<img src="${esc(url)}" alt="Mã QR chuyển khoản" loading="lazy">
       <div class="bold amount-highlight">${money(amt)}</div>
-      <div class="small">${esc(bankName(bk.bin))} · <b>${esc(bk.accountNo)}</b><br>${esc(bk.accountName)}</div>
-      <div class="xs muted">Nội dung: ${esc(qrInfo(b))}</div>`
+      ${(bk.bin || bk.accountNo || bk.accountName) ? `<div class="small">${esc(bankName(bk.bin))}${bk.accountNo ? ` · <b>${esc(bk.accountNo)}</b>` : ''}${bk.accountName ? `<br>${esc(bk.accountName)}` : ''}</div>` : ''}
+      ${bk.qrImage ? '' : `<div class="xs muted">Nội dung: ${esc(qrInfo(b))}</div>`}`
       : `<div class="notice warn">${icon('alert')}<div>Chưa cài tài khoản ngân hàng. <a class="text-brand bold" href="#/admin/settings">Cài đặt ngay</a></div></div>`;
   }
   const btn = el.querySelector('#completeBtn');

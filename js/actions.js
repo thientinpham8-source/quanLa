@@ -126,7 +126,7 @@ export async function mergeBills(srcId, dstId, by) {
 }
 
 /** Hủy món (thu ngân) – có thể hủy 1 phần số lượng */
-export async function voidItem(billId, itemId, qty, reason, by) {
+export async function voidItem(billId, itemId, qty, reason = '', by = '') {
   const amount = Number(qty);
   if (!Number.isInteger(amount) || amount <= 0) throw new Error('Số lượng hủy không hợp lệ');
   const at = Date.now();
@@ -149,7 +149,7 @@ export async function voidItem(billId, itemId, qty, reason, by) {
   const ticketPatch = (ticket, items) => {
     const ticketItemIds = new Set((ticket.items || []).map(item => item.id));
     const updatedItems = items.filter(item => ticketItemIds.has(item.id) || ticketItemIds.has(item.voidOf)).map(item => ({
-      id: item.id, name: item.name, qty: item.qty, note: item.note || '', void: !!item.void, voidReason: item.voidReason || '',
+      id: item.id, name: item.name, qty: item.qty, unit: item.unit || '', note: item.note || '', void: !!item.void, voidReason: item.voidReason || '',
     }));
     return {
       items: updatedItems,

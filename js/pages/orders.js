@@ -2,8 +2,8 @@
 import { store } from '../store.js?v=1.0.84';
 import { icon, setTitle, toast, promptBox } from '../ui.js';
 import { esc, money, fmtTime, minutesSince, dur } from '../utils.js';
-import { calc, rounds, kitchenText } from '../bill.js';
-import { voidItem } from '../actions.js?v=1.0.84';
+import { calc, rounds, kitchenText } from '../bill.js?v=1.0.102';
+import { voidItem } from '../actions.js?v=1.0.102';
 import { deliver } from '../zalo.js';
 
 let el, filter = 'all', expandedBillId = null;
@@ -28,7 +28,7 @@ function render() {
           <div class="xs muted bold">LẦN ${r.round} · ${fmtTime(r.at)}${r.by ? ` · ${esc(r.by)}` : ''}</div>
           ${r.items.map(it => `<div class="order-detail-item ${it.void ? 'void' : ''}">
             <span class="order-detail-qty">${it.qty}${it.unit ? ` ${esc(it.unit)}` : ''} ×</span>
-            <span class="order-detail-name">${esc(it.name)}${it.note ? `<small>${esc(it.note)}</small>` : ''}${it.void ? `<small>Đã hủy: ${esc(it.voidReason || '')}</small>` : ''}</span>
+            <span class="order-detail-name">${esc(it.name)}${it.note ? `<small>${esc(it.note)}</small>` : ''}${it.void ? `<small>Đã hủy${it.voidReason ? `: ${esc(it.voidReason)}` : ''}</small>` : ''}</span>
             <b>${money(it.qty * it.price)}</b>
             ${!it.void && ['open', 'waiting'].includes(b.status) ? `<button class="btn btn-sm btn-danger" data-void-item="${esc(b.id)}" data-item-id="${esc(it.id)}">Hủy món</button>` : ''}
           </div>`).join('')}
@@ -76,12 +76,10 @@ export default {
       const b = store.bills[cancel.dataset.voidItem];
       const it = b?.items?.find(item => item.id === cancel.dataset.itemId);
       if (!b || !it || it.void || !['open', 'waiting'].includes(b.status)) return;
-      const reason = await promptBox({ title: `Hủy món · ${it.name}`, label: 'Lý do hủy', chips: store.settings.voidReasons || [], required: true, okText: 'Hủy món' });
-      if (!reason) return;
       try {
-        await voidItem(b.id, it.id, it.qty, reason, store.user.name);
-        toast(`Đã hủy ${it.qty} ${it.name}`);
-        deliver('kitchen', kitchenText({ tableName: b.tableName, items: [{ ...it }], by: store.user.name, at: Date.now(), cancel: true, reason }), { title: 'Báo hủy món cho bếp' });
+        await voidItem(b.id, it.id, it.qty, '', store.user.name);
+        toast(`Đã hủy ${it.qty}${it.unit ? ` ${it.unit}` : ''} ${it.name}`);
+        deliver('kitchen', kitchenText({ tableName: b.tableName, items: [{ ...it }], by: store.user.name, at: Date.now(), cancel: true }), { title: 'Báo hủy món cho bếp' });
       } catch (err) {
         toast(err.message || 'Hủy món thất bại', 'err');
       }

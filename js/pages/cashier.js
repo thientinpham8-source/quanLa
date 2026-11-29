@@ -2,8 +2,8 @@
 import { store, emit } from '../store.js?v=1.0.84';
 import { icon, toast, modal, confirmBox, promptBox, pickBox, setTitle } from '../ui.js';
 import { esc, money, num, parseMoney, fmtTime, debounce } from '../utils.js';
-import { calc, rounds, adjLabel, vietQR, qrInfo, bankName, billText, billPrintHTML, printHTML, kitchenText, payLabel } from '../bill.js?v=1.0.84';
-import { voidItem, increaseBillItem, saveAdjust, completePayment, cancelBill, mergeBills, moveTable, reopenBill } from '../actions.js?v=1.0.84';
+import { calc, rounds, adjLabel, vietQR, qrInfo, bankName, billText, billPrintHTML, printHTML, kitchenText, payLabel } from '../bill.js?v=1.0.102';
+import { voidItem, increaseBillItem, saveAdjust, completePayment, cancelBill, mergeBills, moveTable, reopenBill } from '../actions.js?v=1.0.102';
 import { deliver, shareSheet, autoReady } from '../zalo.js';
 
 let el, billId, draft, done = false;
@@ -75,7 +75,7 @@ function renderItems() {
     ${r.items.map(it => `<div class="sline ${it.void ? 'void' : ''}">
       ${it.void ? `<span class="sq">${it.qty}${it.unit ? ` ${esc(it.unit)}` : ''}</span>` : `<div class="qty bill-qty"><button data-act="decQty" data-id="${it.id}" aria-label="Bớt một ${esc(it.unit || '')} ${esc(it.name)}">${icon('minus')}</button><span>${it.qty}${it.unit ? ` ${esc(it.unit)}` : ''}</span><button data-act="incQty" data-id="${it.id}" aria-label="Thêm một ${esc(it.unit || '')} ${esc(it.name)}">${icon('plus')}</button></div>`}
       <span class="sn"><b class="bold">${esc(it.name)}</b> <span class="xs muted">× ${num(it.price)}</span>
-        ${it.note ? `<small>${esc(it.note)}</small>` : ''}${it.void ? `<small>Hủy: ${esc(it.voidReason || '')} (${esc(it.voidBy || '')})</small>` : ''}</span>
+        ${it.note ? `<small>${esc(it.note)}</small>` : ''}${it.void ? `<small>Đã hủy${it.voidReason ? ` · ${esc(it.voidReason)}` : ''}${it.voidBy ? ` (${esc(it.voidBy)})` : ''}</small>` : ''}</span>
       <span class="sm">${money(it.qty * it.price)}</span>
       ${it.void ? '<span class="void-spacer"></span>' : `<button class="icon-btn sm danger" data-act="void" data-id="${it.id}" aria-label="Hủy món">${icon('x')}</button>`}
     </div>`).join('')}`).join('');
@@ -162,29 +162,31 @@ function updateDynamic() {
 /* ---------- Hành động ---------- */
 async function doVoid(itemId) {
   const it = bill().items.find(i => i.id === itemId);
+  if (!it || it.void) return;
   let q = it.qty;
-  const s = store.settings;
-  const m = modal({
-    title: `Hủy món · ${esc(it.name)}`,
-    body: `${it.qty > 1 ? `<div class="row-between"><span class="label">Số lượng hủy</span><div class="qty"><button data-q="-1">${icon('minus')}</button><span id="vq">${q}</span><button data-q="1">${icon('plus')}</button></div></div>` : ''}
-      <label class="field mt"><span>Lý do (bắt buộc)</span><input class="input" id="vr" placeholder="Nhập lý do"></label>
-      <div class="chips wrap mt">${s.voidReasons.map(r => `<button class="chip chip-sm" data-r="${esc(r)}">${esc(r)}</button>`).join('')}</div>`,
-    foot: `<button class="btn" data-close>Đóng</button><button class="btn btn-danger" data-ok>Hủy món</button>`,
-    onMount: api => {
-      api.el.addEventListener('click', e => {
-        const b = e.target.closest('[data-q],[data-r]');
-        if (b?.dataset.q) { q = Math.min(it.qty, Math.max(1, q + +b.dataset.q)); api.$('#vq').textContent = q; }
-        if (b?.dataset.r) api.$('#vr').value = b.dataset.r;
-      });
-      api.$('[data-ok]').onclick = () => { const r = api.$('#vr').value.trim(); if (!r) { api.$('#vr').focus(); return toast('Nhập lý do hủy', 'warn'); } api.close({ q, r }); };
-    },
-  });
-  const res = await m.result;
-  if (!res) return;
-  await voidItem(billId, itemId, res.q, res.r, store.user.name);
-  toast(`Đã hủy ${res.q} ${it.name}`);
-  const b = bill();
-  deliver('kitchen', kitchenText({ tableName: b.tableName, items: [{ ...it, qty: res.q }], by: store.user.name, at: Date.now(), cancel: true, reason: res.r }), { title: 'Báo hủy món cho bếp' });
+  if (it.qty > 1) {
+    const m = modal({
+      title: `Hủy món · ${esc(it.name)}`,
+      body: `<div class="row-between"><span class="label">Số lượng hủy</span><div class="qty"><button data-q="-1">${icon('minus')}</button><span id="vq">${q}</span><button data-q="1">${icon('plus')}</button></div></div>`,
+      foot: `<button class="btn" data-close>Đóng</button><button class="btn btn-danger" data-ok>Hủy món</button>`,
+      onMount: api => {
+        api.el.addEventListener('click', e => {
+          const button = e.target.closest('[data-q]');
+          if (button) { q = Math.min(it.qty, Math.max(1, q + Number(button.dataset.q))); api.$('#vq').textContent = q; }
+        });
+        api.$('[data-ok]').onclick = () => api.close({ q });
+      },
+    });
+    const result = await m.result;
+    if (!result) return;
+    q = result.q;
+  }
+  try {
+    await voidItem(billId, itemId, q, '', store.user.name);
+    toast(`Đã hủy ${q}${it.unit ? ` ${it.unit}` : ''} ${it.name}`);
+    const b = bill();
+    deliver('kitchen', kitchenText({ tableName: b.tableName, items: [{ ...it, qty: q }], by: store.user.name, at: Date.now(), cancel: true }), { title: 'Báo hủy món cho bếp' });
+  } catch (e) { toast(e.message || 'Hủy món thất bại', 'err'); }
 }
 
 async function decreaseBillItem(itemId) {

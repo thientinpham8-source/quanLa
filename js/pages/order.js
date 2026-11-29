@@ -2,8 +2,8 @@
 import { store, tableById, billOfTable, menuById } from '../store.js?v=1.0.84';
 import { icon, toast, modal, confirmBox, promptBox, pickBox, setTitle } from '../ui.js';
 import { esc, money, norm, fmtTime, minutesSince, dur } from '../utils.js';
-import { calc, rounds, kitchenText, kitchenPrintHTML, sumItems, itemCount } from '../bill.js?v=1.0.84';
-import { sendItems, requestPayment, reopenBill, moveTable, mergeBills, voidItem, increaseBillItem, setAvailable, defaultUnit } from '../actions.js?v=1.0.84';
+import { calc, rounds, kitchenText, kitchenPrintHTML, sumItems, itemCount } from '../bill.js?v=1.0.102';
+import { sendItems, requestPayment, reopenBill, moveTable, mergeBills, voidItem, increaseBillItem, setAvailable, defaultUnit } from '../actions.js?v=1.0.102';
 import { deliver } from '../zalo.js';
 
 let el, tableId, cart = [], cat = 'all', q = '', soldMode = false, sending = false, cartOpen = false, menuOpen = false;
@@ -76,16 +76,17 @@ async function addDrinkToCart(item) {
         <label class="field"><span>Số lượng</span><input class="input" type="number" id="drinkQty" min="1" step="1" value="1"></label>
         <label class="field"><span>Đơn vị</span><select class="input" id="drinkUnit"><option value="unit">${esc(unit)} lẻ</option><option value="pack">Thùng (${packSize} ${esc(unit.toLowerCase())})</option></select></label>
       </div>
-      ${needsPrice ? `<label class="field mt"><span>Giá bán mỗi ${esc(unit.toLowerCase())}</span><input class="input" type="number" id="drinkPrice" min="1" step="1000" placeholder="${esc(item.priceLabel)}"></label>` : ''}
+      ${needsPrice ? `<label class="field mt"><span>Giá bán mỗi ${esc(unit.toLowerCase())}</span><input class="input" type="text" inputmode="numeric" id="drinkPrice" placeholder="${esc(item.priceLabel)}"></label>` : ''}
       <p class="small muted mt" id="drinkTotal"></p>`,
     foot: '<button class="btn" data-close>Hủy</button><button class="btn btn-primary" data-ok>Thêm vào đơn</button>',
     onMount: api => {
       const qtyInput = api.$('#drinkQty');
       const unitInput = api.$('#drinkUnit');
       const priceInput = needsPrice ? api.$('#drinkPrice') : null;
+      const basePriceOf = () => needsPrice ? Number(String(priceInput.value).replace(/[^\d]/g, '')) : Number(item.price);
       const updateTotal = () => {
         const quantity = Number(qtyInput.value);
-        const basePrice = Number(priceInput?.value || item.price);
+        const basePrice = basePriceOf();
         const multiplier = unitInput.value === 'pack' ? packSize : 1;
         api.$('#drinkTotal').textContent = Number.isInteger(quantity) && quantity > 0 && basePrice > 0
           ? `Tạm tính: ${money(quantity * basePrice * multiplier)}`
@@ -96,7 +97,7 @@ async function addDrinkToCart(item) {
       priceInput?.addEventListener('input', updateTotal);
       api.$('[data-ok]').onclick = () => {
         const quantity = Number(qtyInput.value);
-        const basePrice = Number(priceInput?.value || item.price);
+        const basePrice = basePriceOf();
         if (!Number.isInteger(quantity) || quantity <= 0) {
           toast('Số lượng phải là số nguyên lớn hơn 0', 'warn');
           qtyInput.focus();
@@ -120,7 +121,7 @@ async function addDrinkToCart(item) {
   });
   const selection = await dialog.result;
   if (!selection) return;
-  const line = cart.find(c => c.menuId === item.id && c.unit === selection.unit && c.price === selection.price && !c.note);
+  const line = cart.find(c => c.menuId === item.id && c.unit === selection.unit && c.price === selection.price && c.stockQtyPerUnit === selection.stockQtyPerUnit && !c.note);
   if (line) line.qty += selection.quantity;
   else cart.push({
     key: `${item.id}|${selection.unit}|${selection.price}`,
@@ -239,7 +240,7 @@ function renderCart() {
         ${rounds(b).map(r => `<div class="round"><div class="round-h"><span>Lần ${r.round} · ${fmtTime(r.at)}</span><span>${esc(r.by || '')}</span></div>
           ${r.items.map(it => `<div class="sline ${it.void ? 'void' : ''}">
             ${it.void ? `<span class="sq">${it.qty}${it.unit ? ` ${esc(it.unit)}` : ''}</span>` : `<div class="qty bill-qty"><button data-act="decSent" data-id="${it.id}" aria-label="Bớt một ${esc(it.unit || '')} ${esc(it.name)}">${icon('minus')}</button><span>${it.qty}${it.unit ? ` ${esc(it.unit)}` : ''}</span><button data-act="incSent" data-id="${it.id}" aria-label="Thêm một ${esc(it.unit || '')} ${esc(it.name)}">${icon('plus')}</button></div>`}
-            <span class="sn">${esc(it.name)}${it.note ? `<small>${esc(it.note)}</small>` : ''}${it.void ? `<small>Đã hủy: ${esc(it.voidReason || '')}</small>` : ''}</span><span class="sm">${money(it.qty * it.price)}</span>${store.user.role === 'cashier' && !it.void ? `<button class="icon-btn sm danger" data-act="voidsent" data-id="${it.id}" aria-label="Hủy món">${icon('x')}</button>` : ''}
+            <span class="sn">${esc(it.name)}${it.note ? `<small>${esc(it.note)}</small>` : ''}${it.void ? `<small>Đã hủy${it.voidReason ? `: ${esc(it.voidReason)}` : ''}</small>` : ''}</span><span class="sm">${money(it.qty * it.price)}</span>${store.user.role === 'cashier' && !it.void ? `<button class="icon-btn sm danger" data-act="voidsent" data-id="${it.id}" aria-label="Hủy món">${icon('x')}</button>` : ''}
           </div>`).join('')}
         </div>`).join('')}` : ''}
     </div>
@@ -386,12 +387,10 @@ async function voidSent(itemId) {
   const b = billOfTable(tableById(tableId));
   const it = b?.items?.find(item => item.id === itemId);
   if (!b || !it || it.void || store.user.role !== 'cashier') return;
-  const reason = await promptBox({ title: `Hủy món · ${it.name}`, label: 'Lý do hủy', chips: store.settings.voidReasons || [], required: true, okText: 'Hủy món' });
-  if (!reason) return;
   try {
-    await voidItem(b.id, it.id, it.qty, reason, store.user.name);
-    toast(`Đã hủy ${it.qty} ${it.name}`);
-    deliver('kitchen', kitchenText({ tableName: b.tableName, items: [{ ...it }], by: store.user.name, at: Date.now(), cancel: true, reason }), { title: 'Báo hủy món cho bếp' });
+    await voidItem(b.id, it.id, it.qty, '', store.user.name);
+    toast(`Đã hủy ${it.qty}${it.unit ? ` ${it.unit}` : ''} ${it.name}`);
+    deliver('kitchen', kitchenText({ tableName: b.tableName, items: [{ ...it }], by: store.user.name, at: Date.now(), cancel: true }), { title: 'Báo hủy món cho bếp' });
     renderCart();
   } catch (e) { toast(e.message || 'Hủy món thất bại', 'err'); }
 }
@@ -422,7 +421,7 @@ async function editNote(i) {
   if (v === null) return;
   c.note = v;
   // gộp nếu trùng món + ghi chú
-  const dup = cart.findIndex((x, j) => j !== i && x.menuId === c.menuId && x.note === c.note);
+  const dup = cart.findIndex((x, j) => j !== i && x.menuId === c.menuId && x.price === c.price && x.unit === c.unit && x.stockQtyPerUnit === c.stockQtyPerUnit && x.note === c.note);
   if (dup >= 0) { cart[dup].qty += c.qty; cart.splice(i, 1); }
   saveCart(); renderCart();
 }
@@ -457,7 +456,7 @@ export default {
         case 'add':
           if (soldMode) { const m = menuById(t.dataset.id); await setAvailable(m.id, m.available === false); toast(`${m.name}: ${m.available === false ? 'Còn món' : 'Đã hết'}`, 'info'); }
           else {
-            const sourceRect = t.querySelector('.add')?.getBoundingClientRect();
+            const sourceRect = (t.matches('.add') ? t : t.querySelector('.add'))?.getBoundingClientRect();
             const before = qtyOf(t.dataset.id);
             const item = menuById(t.dataset.id);
             if (isDrinkItem(item)) await addDrinkToCart(item);

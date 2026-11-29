@@ -41,7 +41,7 @@ export const adjLabel = (adj, fallback) => {
 export function groupItems(items) {
   const m = new Map();
   for (const it of items) {
-    const k = `${it.menuId}|${it.price}|${it.unit || ''}|${it.note || ''}`;
+    const k = `${it.menuId}|${it.price}|${it.unit || ''}|${it.stockQtyPerUnit || 1}|${it.note || ''}`;
     const g = m.get(k);
     if (g) g.qty += it.qty; else m.set(k, { ...it });
   }
@@ -79,8 +79,9 @@ export function kitchenText({ tableName, round, items, by, at, cancel = false, r
     if (it.note) lines.push(`   ↳ ${it.note}`);
   }
   lines.push(HR);
-  if (cancel && reason) lines.push(`Lý do: ${reason}`);
-  else lines.push(`Tổng: ${itemCount(items)} món`);
+  if (cancel) {
+    if (reason) lines.push(`Lý do: ${reason}`);
+  } else lines.push(`Tổng: ${itemCount(items)} món`);
   lines.push(s.shopName);
   return lines.join('\n');
 }
